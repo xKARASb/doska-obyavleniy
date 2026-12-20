@@ -1,0 +1,45 @@
+{
+  "response": {
+    "count": 3,
+    "items": [
+      {
+        "id": 30,
+        "owner_id": -100,
+        "from_id": -100,
+        "date": 1700000300,
+        "text": "Новый пост",
+        "attachments": [
+          {
+            "type": "photo",
+            "photo": {
+              "id": 501,
+              "owner_id": -100,
+              "album_id": -7,
+              "sizes": [
+                {
+                  "type": "s",
+                  "url": "https://example.invalid/s.jpg",
+                  "width": 75,
+                  "height": 56
+                },
+                {
+                  "type": "x",
+                  "url": "https://example.invalid/x.jpg",
+                  "width": 604,
+                  "height": 453
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "owner_id": -100,
+        "from_id": -100,
+        "date": 1700000200,
+        "text": "Средний пост"
+      }
+    ]
+  }
+}
