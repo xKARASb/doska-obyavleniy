@@ -77,7 +77,9 @@ export function Shell({
           <a href="/">Объявления</a>
           {cats
             .filter((c) =>
-              ["market", "lost", "job", "warranty", "master"].includes(c.slug),
+              ["market", "lost", "job", "warranty", "master", "news"].includes(
+                c.slug,
+              ),
             )
             .map((c) => (
               <a className="desktop" key={c.slug} href={"/category/" + c.slug}>

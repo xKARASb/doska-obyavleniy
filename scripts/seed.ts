@@ -20,6 +20,7 @@ const categories = [
   "study Учёба",
   "other Разное",
   "meme Мемы",
+  "news Новости",
 ];
 const demos: [
   Theme,
