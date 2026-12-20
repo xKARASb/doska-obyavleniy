@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { INGEST_USAGE, parseIngestArgs } from "../../scripts/ingest";
+import {
+  INGEST_USAGE,
+  ingestImageProviderLabel,
+  parseIngestArgs,
+} from "../../scripts/ingest";
 
 describe("parseIngestArgs", () => {
   it("читает команду vk без флагов", () => {
     expect(parseIngestArgs(["vk"])).toEqual({
       command: "vk",
       dryRun: false,
+      noImages: false,
     });
   });
   it("читает tg и all с флагами", () => {
@@ -14,19 +19,27 @@ describe("parseIngestArgs", () => {
     ).toEqual({
       command: "tg",
       dryRun: true,
+      noImages: false,
       limit: 5,
       only: "@news",
     });
     expect(parseIngestArgs(["all", "--limit=3", "--only=club1"])).toEqual({
       command: "all",
       dryRun: false,
+      noImages: false,
       limit: 3,
       only: "club1",
     });
     expect(parseIngestArgs(["vk", "--only", "-1"])).toEqual({
       command: "vk",
       dryRun: false,
+      noImages: false,
       only: "-1",
+    });
+    expect(parseIngestArgs(["vk", "--no-images"])).toEqual({
+      command: "vk",
+      dryRun: false,
+      noImages: true,
     });
   });
   it("принимает флаги в любом порядке", () => {
@@ -35,6 +48,7 @@ describe("parseIngestArgs", () => {
     ).toEqual({
       command: "vk",
       dryRun: true,
+      noImages: false,
       limit: 1,
       only: "123",
     });
@@ -71,8 +85,24 @@ describe("parseIngestArgs", () => {
     expect(() => parseIngestArgs(["vk", "--dry-run", "--dry-run"])).toThrow(
       /Duplicate flag: --dry-run/,
     );
+    expect(() => parseIngestArgs(["vk", "--no-images", "--no-images"])).toThrow(
+      /Duplicate flag: --no-images/,
+    );
     expect(() => parseIngestArgs(["all", "extra"])).toThrow(
       /Unexpected argument: extra/,
     );
+  });
+});
+
+describe("ingestImageProviderLabel", () => {
+  it("печатает имя провайдера, library only или off", () => {
+    expect(
+      ingestImageProviderLabel(
+        { name: "openai", generate: async () => Buffer.alloc(0) },
+        false,
+      ),
+    ).toBe("openai");
+    expect(ingestImageProviderLabel(null, false)).toBe("library only");
+    expect(ingestImageProviderLabel(null, true)).toBe("off");
   });
 });

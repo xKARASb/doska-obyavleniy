@@ -6,6 +6,7 @@ import { existsSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "pg";
 import type { Queryable } from "../../src/server/media";
+import type { ImageProvider } from "../../src/server/images/provider";
 import type { TgConfig } from "../../src/server/ingest/config";
 import type { TgChannelMessage } from "../../src/server/ingest/tg/client";
 import {
@@ -22,6 +23,26 @@ import {
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const url = process.env.OWNER_URL;
 const fixture = await readFile(new URL("./fixtures/tiny.png", import.meta.url));
+const LIBRARY = [
+  {
+    id: "g32",
+    title: "Учебники",
+    tags: "Учебники Учёба",
+    category: "Учёба",
+  },
+  {
+    id: "g0",
+    title: "Монитор",
+    tags: "Монитор Компьютеры",
+    category: "Компьютеры",
+  },
+];
+const failingProvider: ImageProvider = {
+  name: "boom",
+  async generate() {
+    throw new Error("provider exploded");
+  },
+};
 
 const config = (channels: string[]): TgConfig => ({
   apiId: 1,
@@ -194,8 +215,17 @@ function memoryDb() {
         return { rows: [{}], rowCount: 1 };
       if (text.startsWith("insert into announcements"))
         return { rows: [], rowCount: 1 };
-      if (text.startsWith("select id, sticker from assets"))
-        return { rows: [], rowCount: 0 };
+      if (text.includes("from assets") && text.includes("^g[0-9]+$"))
+        return { rows: LIBRARY, rowCount: LIBRARY.length };
+      if (text.includes("sticker and active")) return { rows: [], rowCount: 0 };
+      if (text.startsWith("select id, sticker from assets")) {
+        const ids = (params[0] as string[]) ?? [];
+        const rows = ids.map((id) => ({
+          id,
+          sticker: String(id).startsWith("s"),
+        }));
+        return { rows, rowCount: rows.length };
+      }
       if (text.startsWith("insert into images"))
         return { rows: [], rowCount: 1 };
       if (text.startsWith("update ingested set announcement_id=")) {
@@ -281,6 +311,8 @@ describe("runTgIngest", () => {
         created: 2,
         duplicate: 0,
         skipped: 1,
+        generated: 0,
+        library: 2,
       },
     ]);
     expect(client.state.connected).toBe(1);
@@ -498,6 +530,78 @@ describe("runTgIngest", () => {
     ).rejects.toThrow("auth");
     expect(client.state.disconnected).toBe(1);
   });
+
+  it("пост без фото получает обложку fake-провайдера", async () => {
+    const { createImageProvider } =
+      await import("../../src/server/images/provider");
+    const { db } = memoryDb();
+    const client = fakeClient({
+      byChannel: {
+        fvt_news: [msg({ id: 10, text: "Первая новость факультета" })],
+      },
+    });
+    const summary = await runTgIngest(db, {
+      config: config(["fvt_news"]),
+      authorId: INGEST_AUTHOR_ID,
+      client,
+      provider: createImageProvider({ provider: "fake" }),
+      log: () => {},
+    });
+    expect(summary.perSource[0]).toMatchObject({
+      created: 1,
+      generated: 1,
+      library: 0,
+    });
+  });
+
+  it("без провайдера пост без фото получает обложку из библиотеки", async () => {
+    const { db, writes } = memoryDb();
+    const client = fakeClient({
+      byChannel: {
+        fvt_news: [msg({ id: 10, text: "Первая новость факультета" })],
+      },
+    });
+    const summary = await runTgIngest(db, {
+      config: config(["fvt_news"]),
+      authorId: INGEST_AUTHOR_ID,
+      client,
+      log: () => {},
+    });
+    expect(summary.perSource[0]).toMatchObject({
+      created: 1,
+      generated: 0,
+      library: 1,
+    });
+    expect(
+      writes.some(
+        (sql) =>
+          sql.toLowerCase().startsWith("insert into images") &&
+          sql.includes("images"),
+      ),
+    ).toBe(true);
+  });
+
+  it("падающий провайдер не роняет ingest и берёт библиотеку", async () => {
+    const { db } = memoryDb();
+    const client = fakeClient({
+      byChannel: {
+        fvt_news: [msg({ id: 10, text: "Первая новость факультета" })],
+      },
+    });
+    const summary = await runTgIngest(db, {
+      config: config(["fvt_news"]),
+      authorId: INGEST_AUTHOR_ID,
+      client,
+      provider: failingProvider,
+      log: () => {},
+    });
+    expect(summary.perSource[0]).toMatchObject({
+      created: 1,
+      generated: 0,
+      library: 1,
+    });
+    expect(summary.perSource[0]?.error).toBeUndefined();
+  });
 });
 
 describe.skipIf(!url)("runTgIngest + postgres", () => {
@@ -580,14 +684,27 @@ describe.skipIf(!url)("runTgIngest + postgres", () => {
       expect(post.status).toBe("pending_review");
       expect(post.category).toBe("news");
     }
+    const textImages = (
+      await c.query(
+        "select asset from images where post=$1 order by position",
+        [posts.find((row) => String(row.source_url).endsWith("/21"))?.id],
+      )
+    ).rows;
+    expect(textImages.length).toBeGreaterThan(0);
+    expect(String(textImages[0].asset)).toMatch(/^g[0-9]+$/);
     const images = (
       await c.query(
         "select asset from images where post=$1 order by position",
         [posts.find((row) => String(row.source_url).endsWith("/22"))?.id],
       )
     ).rows;
-    expect(images).toHaveLength(1);
-    createdAssets.push(images[0].asset);
+    expect(images.length).toBeGreaterThan(1);
+    expect(String(images[0].asset)).toMatch(/^g[0-9]+$/);
+    for (const row of [...textImages, ...images]) {
+      const asset = String(row.asset);
+      if (!/^g[0-9]+$/.test(asset) && !/^s[0-9]+$/.test(asset))
+        createdAssets.push(asset);
+    }
 
     const replay = fakeClient({
       byChannel: {

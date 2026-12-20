@@ -1,8 +1,11 @@
+import { mkdtemp, rm } from "node:fs/promises";
 import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Queryable } from "../../src/server/media";
+import type { ImageProvider } from "../../src/server/images/provider";
 import type { VkConfig } from "../../src/server/ingest/config";
 import {
   vkGroup,
@@ -37,11 +40,34 @@ const photos = vi.hoisted(() => ({
 vi.mock("../../src/server/ingest/store", () => store);
 vi.mock("../../src/server/ingest/photos", () => photos);
 
+process.env.MEDIA_DIR = await mkdtemp(join(tmpdir(), "fvt-vk-run-"));
+
 const { parseVkCursor, runVkIngest } =
   await import("../../src/server/ingest/vk/run");
 
 const AUTHOR = "20060000-0000-4000-8000-00000000aa02";
 const SOURCE_ID = "11111111-1111-4111-8111-111111111111";
+const LIBRARY = [
+  {
+    id: "g32",
+    title: "Учебники",
+    tags: "Учебники Учёба",
+    category: "Учёба",
+  },
+  {
+    id: "g0",
+    title: "Монитор",
+    tags: "Монитор Компьютеры",
+    category: "Компьютеры",
+  },
+];
+
+const failingProvider: ImageProvider = {
+  name: "boom",
+  async generate() {
+    throw new Error("provider exploded");
+  },
+};
 
 const config = (groupIds: string[] = ["fvt_news"]): VkConfig => ({
   token: "test-token",
@@ -75,6 +101,24 @@ function fakeDb({
     writes,
     async query(sql: string, params?: unknown[]) {
       const text = sql.replace(/\s+/g, " ").trim().toLowerCase();
+      if (text.startsWith("insert into assets")) {
+        writes.push(sql);
+        return {
+          rows: [
+            {
+              id: String(params?.[0]),
+              path: String(params?.[1]),
+              title: String(params?.[2]),
+              category: String(params?.[3]),
+              owner: (params?.[4] as string | null) ?? null,
+              source: (params?.[5] as string | null) ?? null,
+              license: (params?.[6] as string | null) ?? null,
+              sticker: false,
+            },
+          ],
+          rowCount: 1,
+        };
+      }
       if (
         text.startsWith("insert") ||
         text.startsWith("update") ||
@@ -97,6 +141,12 @@ function fakeDb({
         const externalId = String(params?.[1] ?? "");
         const hit = ingested.includes(externalId);
         return { rows: hit ? [{ "?column?": 1 }] : [], rowCount: hit ? 1 : 0 };
+      }
+      if (text.includes("from assets") && text.includes("^g[0-9]+$")) {
+        return { rows: LIBRARY, rowCount: LIBRARY.length };
+      }
+      if (text.includes("sticker and active")) {
+        return { rows: [], rowCount: 0 };
       }
       throw new Error("unexpected query: " + sql);
     },
@@ -165,6 +215,11 @@ describe("parseVkCursor", () => {
 });
 
 describe("runVkIngest", () => {
+  afterAll(async () => {
+    if (process.env.MEDIA_DIR)
+      await rm(process.env.MEDIA_DIR, { recursive: true, force: true });
+  });
+
   it("нормализует посты, пропускает ads/empty и сохраняет фото", async () => {
     const client = fakeClient();
     const db = fakeDb();
@@ -180,6 +235,8 @@ describe("runVkIngest", () => {
         created: 2,
         duplicate: 0,
         skipped: 2,
+        generated: 0,
+        library: 2,
       },
     ]);
     expect(store.ensureSource).toHaveBeenCalledWith(db, {
@@ -193,6 +250,11 @@ describe("runVkIngest", () => {
       "https://example.invalid/w.jpg",
     ]);
     expect(store.storeIngestedPost).toHaveBeenCalledTimes(2);
+    const storedIds = store.storeIngestedPost.mock.calls.map(
+      (call) => call[1].imageAssetIds as string[],
+    );
+    expect(storedIds.every((ids) => ids[0]?.startsWith("g"))).toBe(true);
+    expect(storedIds.some((ids) => ids.includes("asset-1"))).toBe(true);
     expect(store.updateSourceCursor).toHaveBeenCalledWith(
       db,
       SOURCE_ID,
@@ -225,6 +287,8 @@ describe("runVkIngest", () => {
       created: 1,
       duplicate: 1,
       skipped: 0,
+      generated: 0,
+      library: 1,
     });
   });
 
@@ -248,6 +312,8 @@ describe("runVkIngest", () => {
       created: 1,
       duplicate: 1,
       skipped: 1,
+      generated: 0,
+      library: 0,
     });
     expect(db.writes).toEqual([]);
     expect(store.ensureSource).not.toHaveBeenCalled();
@@ -275,14 +341,12 @@ describe("runVkIngest", () => {
       name: "Другой паблик",
       screen_name: "other_news",
     });
-    store.ensureSource
-      .mockResolvedValueOnce(sourceRow())
-      .mockResolvedValueOnce(
-        sourceRow({
-          id: "22222222-2222-4222-8222-222222222222",
-          external_id: "200",
-        }),
-      );
+    store.ensureSource.mockResolvedValueOnce(sourceRow()).mockResolvedValueOnce(
+      sourceRow({
+        id: "22222222-2222-4222-8222-222222222222",
+        external_id: "200",
+      }),
+    );
     const client = fakeClient({
       groups: {
         fvt_news: group,
@@ -311,6 +375,8 @@ describe("runVkIngest", () => {
         created: 0,
         duplicate: 0,
         skipped: 0,
+        generated: 0,
+        library: 0,
         error: "wall timeout",
       },
       {
@@ -319,6 +385,8 @@ describe("runVkIngest", () => {
         created: 1,
         duplicate: 0,
         skipped: 0,
+        generated: 0,
+        library: 1,
       },
     ]);
     expect(store.setSourceError).toHaveBeenCalledWith(
@@ -327,5 +395,65 @@ describe("runVkIngest", () => {
       "wall timeout",
     );
     expect(store.updateSourceCursor).toHaveBeenCalledTimes(1);
+  });
+
+  it("пост без фото получает обложку fake-провайдера", async () => {
+    const { createImageProvider } =
+      await import("../../src/server/images/provider");
+    const client = fakeClient({ walls: { 100: [textPost] } });
+    const summary = await runVkIngest(fakeDb(), {
+      config: config(),
+      authorId: AUTHOR,
+      client,
+      provider: createImageProvider({ provider: "fake" }),
+      log: () => {},
+    });
+    expect(summary.perSource[0]).toMatchObject({
+      created: 1,
+      generated: 1,
+      library: 0,
+    });
+    const ids = store.storeIngestedPost.mock.calls[0][1]
+      .imageAssetIds as string[];
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids[0]).not.toMatch(/^g/);
+  });
+
+  it("без провайдера пост без фото получает обложку из библиотеки", async () => {
+    const client = fakeClient({ walls: { 100: [textPost] } });
+    const summary = await runVkIngest(fakeDb(), {
+      config: config(),
+      authorId: AUTHOR,
+      client,
+      log: () => {},
+    });
+    expect(summary.perSource[0]).toMatchObject({
+      created: 1,
+      generated: 0,
+      library: 1,
+    });
+    const ids = store.storeIngestedPost.mock.calls[0][1]
+      .imageAssetIds as string[];
+    expect(ids[0]).toMatch(/^g[0-9]+$/);
+  });
+
+  it("падающий провайдер не роняет ingest и берёт библиотеку", async () => {
+    const client = fakeClient({ walls: { 100: [textPost] } });
+    const summary = await runVkIngest(fakeDb(), {
+      config: config(),
+      authorId: AUTHOR,
+      client,
+      provider: failingProvider,
+      log: () => {},
+    });
+    expect(summary.perSource[0]).toMatchObject({
+      created: 1,
+      generated: 0,
+      library: 1,
+    });
+    expect(summary.perSource[0].error).toBeUndefined();
+    const ids = store.storeIngestedPost.mock.calls[0][1]
+      .imageAssetIds as string[];
+    expect(ids[0]).toMatch(/^g[0-9]+$/);
   });
 });

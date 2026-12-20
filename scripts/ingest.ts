@@ -1,14 +1,16 @@
 /**
  * CLI ingest VK / Telegram.
  *
- *   npm run ingest -- vk [--dry-run] [--limit N] [--only GROUP]
- *   npm run ingest -- tg [--dry-run] [--limit N] [--only CHANNEL]
- *   npm run ingest -- all [--dry-run] [--limit N] [--only GROUP|CHANNEL]
+ *   npm run ingest -- vk [--dry-run] [--limit N] [--only GROUP] [--no-images]
+ *   npm run ingest -- tg [--dry-run] [--limit N] [--only CHANNEL] [--no-images]
+ *   npm run ingest -- all [--dry-run] [--limit N] [--only GROUP|CHANNEL] [--no-images]
  */
 import { Client } from "pg";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { createNewsImageProvider } from "../src/server/images/news";
+import type { ImageProvider } from "../src/server/images/provider";
 import {
   loadIngestConfig,
   requireIngestAuthorId,
@@ -22,13 +24,14 @@ import { runTgIngest, channelUsername } from "../src/server/ingest/tg/run";
 import { runVkIngest } from "../src/server/ingest/vk/run";
 
 export const INGEST_USAGE =
-  "Usage: ingest <vk|tg|all> [--dry-run] [--limit N] [--only <groupId|channel>]";
+  "Usage: ingest <vk|tg|all> [--dry-run] [--limit N] [--only <groupId|channel>] [--no-images]";
 
 export type IngestCommand = "vk" | "tg" | "all";
 
 export type IngestArgs = {
   command: IngestCommand;
   dryRun: boolean;
+  noImages: boolean;
   limit?: number;
   only?: string;
 };
@@ -40,6 +43,8 @@ export type IngestSummaryRow = {
   created: number;
   duplicate: number;
   skipped: number;
+  generated: number;
+  library: number;
   error: string;
 };
 
@@ -65,7 +70,8 @@ function takeValue(
       value === "--limit" ||
       value.startsWith("--limit=") ||
       value === "--only" ||
-      value.startsWith("--only="))
+      value.startsWith("--only=") ||
+      value === "--no-images")
   )
     throw new Error(`${flag} requires a value`);
   return { value, next: index + 1 };
@@ -85,12 +91,18 @@ export function parseIngestArgs(argv: string[]): IngestArgs {
   const args: IngestArgs = {
     command: command as IngestCommand,
     dryRun: false,
+    noImages: false,
   };
   for (let i = 1; i < argv.length; i++) {
     const token = argv[i] ?? "";
     if (token === "--dry-run") {
       if (args.dryRun) throw new Error("Duplicate flag: --dry-run");
       args.dryRun = true;
+      continue;
+    }
+    if (token === "--no-images") {
+      if (args.noImages) throw new Error("Duplicate flag: --no-images");
+      args.noImages = true;
       continue;
     }
     if (token === "--limit" || token.startsWith("--limit=")) {
@@ -167,9 +179,27 @@ function printSummary(rows: IngestSummaryRow[]) {
       created: row.created,
       duplicate: row.duplicate,
       skipped: row.skipped,
+      generated: row.generated,
+      library: row.library,
       error: row.error,
     })),
   );
+}
+
+export function ingestImageProviderLabel(
+  provider: ImageProvider | null,
+  noImages: boolean,
+): string {
+  if (noImages) return "off";
+  return provider?.name?.trim() || "library only";
+}
+
+export function createIngestImageProvider(
+  config: IngestConfig,
+  noImages: boolean,
+): ImageProvider | null {
+  if (noImages) return null;
+  return createNewsImageProvider(config.images);
 }
 
 function logIngest(message: string, error?: unknown) {
@@ -182,6 +212,7 @@ async function runVk(
   config: IngestConfig,
   authorId: string,
   args: IngestArgs,
+  provider: ImageProvider | null,
 ): Promise<IngestSummaryRow[]> {
   const vk = restrictVkConfig(requireVkConfig(config), args.only);
   const summary = await runVkIngest(db, {
@@ -190,6 +221,8 @@ async function runVk(
     dryRun: args.dryRun,
     limitPerSource: args.limit,
     log: logIngest,
+    provider,
+    noImages: args.noImages,
   });
   return summary.perSource.map((row) => ({
     kind: "vk" as const,
@@ -198,6 +231,8 @@ async function runVk(
     created: row.created,
     duplicate: row.duplicate,
     skipped: row.skipped,
+    generated: row.generated,
+    library: row.library,
     error: row.error ?? "",
   }));
 }
@@ -207,6 +242,7 @@ async function runTg(
   config: IngestConfig,
   authorId: string,
   args: IngestArgs,
+  provider: ImageProvider | null,
 ): Promise<IngestSummaryRow[]> {
   const tg = restrictTgConfig(requireTgConfig(config), args.only);
   const summary = await runTgIngest(db, {
@@ -215,6 +251,8 @@ async function runTg(
     dryRun: args.dryRun,
     limitPerSource: args.limit,
     log: logIngest,
+    provider,
+    noImages: args.noImages,
   });
   return summary.perSource.map((row) => ({
     kind: "tg" as const,
@@ -223,6 +261,8 @@ async function runTg(
     created: row.created,
     duplicate: row.duplicate,
     skipped: row.skipped,
+    generated: row.generated,
+    library: row.library,
     error: row.error ?? "",
   }));
 }
@@ -233,14 +273,18 @@ export async function runIngestCli(
   config: IngestConfig = loadIngestConfig(),
 ): Promise<IngestSummaryRow[]> {
   const authorId = requireIngestAuthorId(config);
+  const provider = createIngestImageProvider(config, args.noImages);
+  console.log(
+    `Image provider: ${ingestImageProviderLabel(provider, args.noImages)}`,
+  );
   const rows: IngestSummaryRow[] = [];
 
   if (args.command === "vk") {
-    rows.push(...(await runVk(db, config, authorId, args)));
+    rows.push(...(await runVk(db, config, authorId, args, provider)));
     return rows;
   }
   if (args.command === "tg") {
-    rows.push(...(await runTg(db, config, authorId, args)));
+    rows.push(...(await runTg(db, config, authorId, args, provider)));
     return rows;
   }
 
@@ -255,12 +299,14 @@ export async function runIngestCli(
   if (only && !runVkSection && !runTgSection)
     throw new Error(`No configured source matches --only ${only}`);
 
-  if (runVkSection) rows.push(...(await runVk(db, config, authorId, args)));
+  if (runVkSection)
+    rows.push(...(await runVk(db, config, authorId, args, provider)));
   else if (!config.vk)
     console.log("VK ingest skipped: set VK_TOKEN and VK_GROUP_IDS");
   else console.log(`VK ingest skipped: no group matches --only ${only}`);
 
-  if (runTgSection) rows.push(...(await runTg(db, config, authorId, args)));
+  if (runTgSection)
+    rows.push(...(await runTg(db, config, authorId, args, provider)));
   else if (!config.tg)
     console.log(
       "Telegram ingest skipped: set TG_API_ID, TG_API_HASH, TG_SESSION and TG_CHANNELS",
