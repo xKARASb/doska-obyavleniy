@@ -66,6 +66,31 @@ unset ADMIN_PASSWORD ADMIN_EMAIL
 
 Telegram читается через MTProto (`TG_API_ID`, `TG_API_HASH` и `TG_SESSION`), не через Bot API. Не кладите эти значения в репозиторий.
 
+## Локальный ingest
+
+Команда `npm run ingest` читает `.env.local`, подключается через `OWNER_URL` и пишет объявления от служебного автора в очередь модерации. Подкоманды: `vk`, `tg`, `all`. Флаги: `--dry-run` (без записи), `--limit N` (не больше N постов с источника), `--only <groupId|channel>` (один паблик или канал). `all` запускает настроенные секции и пропускает остальные с пометкой. Код выхода ненулевой, если хотя бы один источник завершился с ошибкой.
+
+1. Поднимите базу и примените миграции: `npm run db:start`, затем `npm run migrate`.
+2. Создайте служебного автора: `npm run ingest:author`. Команда печатает UUID — запишите его в `.env.local` как `INGEST_AUTHOR_ID`.
+3. Для Telegram один раз выполните `npm run tg:login` и сохраните напечатанную StringSession как `TG_SESSION`. api_id и api_hash берутся на https://my.telegram.org/apps.
+4. Заполните в `.env.local` нужные переменные: `VK_TOKEN`, `VK_GROUP_IDS`, `TG_API_ID`, `TG_API_HASH`, `TG_SESSION`, `TG_CHANNELS`, `INGEST_AUTHOR_ID`. Пустая секция не мешает `all`.
+5. Проверьте прогон без записи:
+
+```sh
+npm run ingest -- all --dry-run
+npm run ingest -- vk --dry-run --limit 5
+npm run ingest -- tg --only news --limit 3
+```
+
+6. Выполните настоящий прогон: `npm run ingest -- all`. Скрипт печатает таблицу по источникам: fetched, created, duplicate, skipped и error.
+7. Новые записи появляются со статусом `pending_review`. Одобряйте их на [/admin/announcements](http://127.0.0.1:3000/admin/announcements). Список источников, курсоры и последние ошибки — на [/admin/sources](http://127.0.0.1:3000/admin/sources).
+
+Пример строки cron (каждый час, лог в файл; в окружении cron должны быть `OWNER_URL` и переменные ingest, либо рабочий каталог с `.env.local`):
+
+```cron
+0 * * * * cd /path/to/doska-obyavleniy && /usr/bin/npm run ingest -- all >> /var/log/fvt-ingest.log 2>&1
+```
+
 ## Проверки и сборка
 
 ```sh
