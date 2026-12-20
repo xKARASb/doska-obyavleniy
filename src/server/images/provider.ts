@@ -1,4 +1,5 @@
 import { createOpenAiImageProvider } from "./providers/openai";
+import { createReplicateProvider } from "./providers/replicate";
 
 export type ImageGenerateInput = {
   prompt: string;
@@ -36,14 +37,6 @@ export const FAKE_PNG = Buffer.from(
   "hex",
 );
 
-function reservedFactory(name: string): ImageProviderFactory {
-  return () => {
-    throw new ImageProviderError(
-      `Image provider '${name}' is reserved and not implemented yet`,
-    );
-  };
-}
-
 const noneProvider: ImageProvider = {
   name: "none",
   async generate() {
@@ -65,7 +58,7 @@ export const imageProviders = new Map<string, ImageProviderFactory>([
   ["none", () => noneProvider],
   ["fake", () => fakeProvider],
   ["openai", (config) => createOpenAiImageProvider(config)],
-  ["replicate", reservedFactory("replicate")],
+  ["replicate", (config) => createReplicateProvider(config)],
 ]);
 
 export function registerImageProvider(

@@ -60,9 +60,9 @@ describe("Image provider registry", () => {
     expect(
       createImageProvider({ provider: "openai", apiKey: "test-key" }).name,
     ).toBe("openai");
-    expect(() => createImageProvider({ provider: "replicate" })).toThrow(
-      /replicate.*not implemented/,
-    );
+    expect(
+      createImageProvider({ provider: "replicate", apiKey: "test-key" }).name,
+    ).toBe("replicate");
   });
   it("добавление провайдера — одна запись в карте", () => {
     registerImageProvider("stub", () => stub);
