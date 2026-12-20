@@ -1,3 +1,5 @@
+import { createOpenAiImageProvider } from "./providers/openai";
+
 export type ImageGenerateInput = {
   prompt: string;
   negativePrompt?: string;
@@ -62,7 +64,7 @@ const fakeProvider: ImageProvider = {
 export const imageProviders = new Map<string, ImageProviderFactory>([
   ["none", () => noneProvider],
   ["fake", () => fakeProvider],
-  ["openai", reservedFactory("openai")],
+  ["openai", (config) => createOpenAiImageProvider(config)],
   ["replicate", reservedFactory("replicate")],
 ]);
 
