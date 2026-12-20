@@ -90,6 +90,21 @@ export function Search({
           </select>
         </label>
       )}
+      {action === "/admin/announcements" && (
+        <label>
+          Откуда
+          <select
+            name="from"
+            defaultValue={
+              s.from === "ingest" || s.from === "users" ? s.from : "all"
+            }
+          >
+            <option value="all">Все</option>
+            <option value="ingest">Импорт</option>
+            <option value="users">Пользователи</option>
+          </select>
+        </label>
+      )}
       <button className="primary">Найти</button>
     </form>
   );

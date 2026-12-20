@@ -290,3 +290,91 @@ test("Права, настройки и восстановление досту�
     await db.query("delete from categories where slug=$1", [category.slug]);
   }
 });
+test("Очередь модерации: фильтр ingest и бейджи VK/TG", async ({ page }) => {
+  const vkTitle = "Импорт VK " + code;
+  const tgTitle = "Импорт TG " + code;
+  const vkId = randomUUID();
+  const tgId = randomUUID();
+  const design = {
+    palette: "auto",
+    size: "auto",
+    position: "auto",
+    accent: "",
+  };
+  const author = (
+    await db.query("select id from profiles where email=$1", [admin])
+  ).rows[0].id;
+  const vkSource = (
+    await db.query(
+      "insert into sources(kind,external_id,title) values('vk',$1,'QA VK') returning id",
+      ["qa-vk-" + code],
+    )
+  ).rows[0].id;
+  const tgSource = (
+    await db.query(
+      "insert into sources(kind,external_id,title) values('tg',$1,'QA TG') returning id",
+      ["qa-tg-" + code],
+    )
+  ).rows[0].id;
+  try {
+    await db.query(
+      `insert into announcements(id,author,title,filename,category,description,contact,template,design_config,status,currency,anonymous,tags)
+       values($1,$2,$3,'VK.EXE','news','vk','','txt',$4,'pending_review','₽',false,''),
+              ($5,$2,$6,'TG.EXE','news','tg','','txt',$4,'pending_review','₽',false,'')`,
+      [vkId, author, vkTitle, design, tgId, tgTitle],
+    );
+    await db.query(
+      "insert into ingested(source_id,external_post_id,announcement_id) values($1,$2,$3),($4,$5,$6)",
+      [vkSource, "vk-1", vkId, tgSource, "tg-1", tgId],
+    );
+    await login(page, admin);
+    await page.goto("/admin/announcements");
+    await expect(page.getByLabel("Откуда")).toHaveValue("all");
+    const vkRow = page.locator(".record").filter({ hasText: vkTitle });
+    const tgRow = page.locator(".record").filter({ hasText: tgTitle });
+    await expect(vkRow.locator(".src")).toHaveText("VK");
+    await expect(tgRow.locator(".src")).toHaveText("TG");
+    await expect(
+      page
+        .locator(".record")
+        .filter({ hasText: "Ведущий квиза" })
+        .locator(".src"),
+    ).toHaveCount(0);
+    await expect(vkRow.getByText("Одобрить")).toBeVisible();
+    await page.goto("/admin/announcements?from=ingest");
+    await expect(page.getByLabel("Откуда")).toHaveValue("ingest");
+    await expect(
+      page.locator(".record").filter({ hasText: vkTitle }),
+    ).toBeVisible();
+    await expect(
+      page.locator(".record").filter({ hasText: tgTitle }),
+    ).toBeVisible();
+    await expect(
+      page.locator(".record").filter({ hasText: "Ведущий квиза" }),
+    ).toHaveCount(0);
+    await page.goto("/admin/announcements?from=users");
+    await expect(page.getByLabel("Откуда")).toHaveValue("users");
+    await expect(
+      page.locator(".record").filter({ hasText: "Ведущий квиза" }),
+    ).toBeVisible();
+    await expect(
+      page.locator(".record").filter({ hasText: vkTitle }),
+    ).toHaveCount(0);
+    await page.getByLabel("Откуда").selectOption("ingest");
+    await page.getByRole("button", { name: "Найти" }).click();
+    await expect(page).toHaveURL(/from=ingest/);
+    await expect(
+      page.locator(".record").filter({ hasText: vkTitle }),
+    ).toBeVisible();
+  } finally {
+    await db.query("delete from ingested where source_id=any($1)", [
+      [vkSource, tgSource],
+    ]);
+    await db.query("delete from announcements where id=any($1)", [
+      [vkId, tgId],
+    ]);
+    await db.query("delete from sources where id=any($1)", [
+      [vkSource, tgSource],
+    ]);
+  }
+});
