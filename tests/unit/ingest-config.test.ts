@@ -4,6 +4,7 @@ import {
   requireVkConfig,
   requireTgConfig,
   requireIngestAuthorId,
+  requireImageConfig,
 } from "../../src/server/ingest/config";
 
 const vkEnv = {
@@ -81,5 +82,17 @@ describe("Ingest config", () => {
     expect(
       requireIngestAuthorId(loadIngestConfig({ INGEST_AUTHOR_ID: author })),
     ).toBe(author);
+  });
+  it("читает опциональную секцию генерации картинок", () => {
+    expect(loadIngestConfig({ IMAGE_PROVIDER: "none" })).toEqual({});
+    expect(
+      loadIngestConfig({
+        IMAGE_PROVIDER: "replicate",
+        IMAGE_MODEL: "flux",
+      }),
+    ).toEqual({ images: { provider: "replicate", model: "flux" } });
+    expect(() => requireImageConfig(loadIngestConfig({}))).toThrow(
+      /IMAGE_PROVIDER/,
+    );
   });
 });

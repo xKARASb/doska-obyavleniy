@@ -63,8 +63,11 @@ unset ADMIN_PASSWORD ADMIN_EMAIL
 | `TG_SESSION` | строковая MTProto-сессия аккаунта |
 | `TG_CHANNELS` | пул каналов через запятую |
 | `INGEST_AUTHOR_ID` | UUID служебного профиля-автора ingest |
+| `IMAGE_PROVIDER` | провайдер генерации картинок (`none` по умолчанию; зарезервированы `openai` и `replicate`; `fake` для тестов) |
+| `IMAGE_API_KEY` | ключ API выбранного провайдера генерации |
+| `IMAGE_MODEL` | модель провайдера, если нужна |
 
-Telegram читается через MTProto (`TG_API_ID`, `TG_API_HASH` и `TG_SESSION`), не через Bot API. Не кладите эти значения в репозиторий.
+Telegram читается через MTProto (`TG_API_ID`, `TG_API_HASH` и `TG_SESSION`), не через Bot API. Не кладите эти значения в репозиторий. Пустой `IMAGE_PROVIDER` оставляет генерацию выключенной: пайплайн сможет подобрать картинку из библиотеки.
 
 ## Локальный ingest
 
