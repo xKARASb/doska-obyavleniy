@@ -1,4 +1,5 @@
 import { type Ad, type Category, type User, states, isStaff } from "../model";
+import { safeSourceUrl } from "../source";
 import { Action, Share } from "./Actions";
 import { Panel } from "./Shell";
 import { Poster } from "./Poster";
@@ -161,6 +162,7 @@ export function Detail({
   category: string;
 }) {
   const date = (v?: string) => v && new Date(v).toLocaleDateString("ru-RU");
+  const source = safeSourceUrl(a.source_url);
   return (
     <Panel title={a.filename}>
       <div className="stack">
@@ -195,6 +197,19 @@ export function Detail({
             {a.sold ? "Продано" : states[a.status]}
           </p>
           {a.contact && <p>Связь — {a.contact}</p>}
+          {source && (
+            <p className="source">
+              Источник: {source.label} ·{" "}
+              <a
+                className="btn"
+                href={source.href}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+              >
+                открыть оригинал
+              </a>
+            </p>
+          )}
           {a.published && (
             <p>
               {date(a.published)} — {date(a.expires)}
