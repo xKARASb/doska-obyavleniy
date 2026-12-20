@@ -1,0 +1,11 @@
+{
+  "error": {
+    "error_code": 5,
+    "error_msg": "User authorization failed: invalid access_token.",
+    "request_params": [
+      { "key": "oauth", "value": "1" },
+      { "key": "method", "value": "wall.get" },
+      { "key": "v", "value": "5.199" }
+    ]
+  }
+}
