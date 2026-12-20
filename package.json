@@ -12,6 +12,7 @@
     "seed": "tsx scripts/db.ts seed",
     "admin": "tsx scripts/db.ts admin",
     "ingest:author": "tsx scripts/ingest-author.ts",
+    "ingest": "tsx scripts/ingest.ts",
     "setup": "npm run db:start && npm run migrate && npm run seed",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts tests",
