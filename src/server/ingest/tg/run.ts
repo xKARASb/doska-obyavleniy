@@ -2,7 +2,9 @@
  * Пайплайн ingest Telegram: история каналов → альбомы → нормализация → фото → store.
  * CLI (`scripts/ingest.ts`) подключает этот модуль отдельно.
  */
+import type { ImageProvider } from "../../images/provider";
 import type { TgConfig } from "../config";
+import { countCover, emptyCoverCounts, resolveIngestImages } from "../images";
 import { saveIngestPhotos } from "../photos";
 import {
   ensureSource,
@@ -43,6 +45,8 @@ export type RunTgIngestOptions = {
   log?: TgIngestLog;
   /** Для тестов: подмена паузы при коротком FLOOD_WAIT. */
   sleep?: (ms: number) => Promise<void>;
+  provider?: ImageProvider | null;
+  noImages?: boolean;
 };
 
 export type TgIngestSourceSummary = {
@@ -51,6 +55,8 @@ export type TgIngestSourceSummary = {
   created: number;
   duplicate: number;
   skipped: number;
+  generated: number;
+  library: number;
   error?: string;
 };
 
@@ -199,7 +205,14 @@ async function downloadPostPhotos(
 }
 
 function emptySummary(channel: string): TgIngestSourceSummary {
-  return { channel, fetched: 0, created: 0, duplicate: 0, skipped: 0 };
+  return {
+    channel,
+    fetched: 0,
+    created: 0,
+    duplicate: 0,
+    skipped: 0,
+    ...emptyCoverCounts(),
+  };
 }
 
 export async function runTgIngest(
@@ -212,6 +225,8 @@ export async function runTgIngest(
     client = defaultClient,
     log = defaultLog,
     sleep = defaultSleep,
+    provider,
+    noImages = false,
   }: RunTgIngestOptions,
 ): Promise<TgIngestSummary> {
   const perSource: TgIngestSourceSummary[] = [];
@@ -289,21 +304,32 @@ export async function runTgIngest(
             sleep,
             log,
           );
-          const imageAssetIds = buffers.length
+          const photoAssetIds = buffers.length
             ? await saveIngestPhotos(db, buffers, {
                 sourceUrl: normalized.sourceUrl,
                 sourceTitle: channel,
                 log,
               })
             : [];
+          const images = await resolveIngestImages(db, normalized, {
+            sourceTitle: channel,
+            photoAssetIds,
+            provider,
+            dryRun,
+            noImages,
+            log,
+          });
           const stored = await storeIngestedPost(db, {
             sourceId: sourceId!,
             authorId,
             post: normalized,
-            imageAssetIds,
+            imageAssetIds: images.imageAssetIds,
           });
           if (stored.status === "duplicate") summary.duplicate += 1;
-          else summary.created += 1;
+          else {
+            summary.created += 1;
+            countCover(summary, images.cover);
+          }
         }
 
         if (!dryRun && sourceId && messages.length) {

@@ -1,4 +1,6 @@
+import type { ImageProvider } from "../../images/provider";
 import type { VkConfig } from "../config";
+import { countCover, emptyCoverCounts, resolveIngestImages } from "../images";
 import { saveIngestPhotos } from "../photos";
 import {
   ensureSource,
@@ -25,6 +27,8 @@ export type RunVkIngestOptions = {
   limitPerSource?: number;
   client?: VkClient;
   log?: VkIngestLog;
+  provider?: ImageProvider | null;
+  noImages?: boolean;
 };
 
 export type VkIngestSourceSummary = {
@@ -33,6 +37,8 @@ export type VkIngestSourceSummary = {
   created: number;
   duplicate: number;
   skipped: number;
+  generated: number;
+  library: number;
   error?: string;
 };
 
@@ -132,6 +138,8 @@ export async function runVkIngest(
     limitPerSource,
     client,
     log,
+    provider,
+    noImages = false,
   }: RunVkIngestOptions,
 ): Promise<VkIngestSummary> {
   const vk = client ?? createVkClient({ token: config.token });
@@ -144,6 +152,7 @@ export async function runVkIngest(
       created: 0,
       duplicate: 0,
       skipped: 0,
+      ...emptyCoverCounts(),
     };
     let sourceId: string | undefined;
     try {
@@ -187,22 +196,33 @@ export async function runVkIngest(
           else summary.created += 1;
           continue;
         }
-        const imageAssetIds = normalized.photoUrls.length
+        const photoAssetIds = normalized.photoUrls.length
           ? await saveIngestPhotos(db, normalized.photoUrls, {
               sourceUrl: normalized.sourceUrl,
               sourceTitle: group.name,
               log,
             })
           : [];
+        const images = await resolveIngestImages(db, normalized, {
+          sourceTitle: group.name,
+          photoAssetIds,
+          provider,
+          dryRun,
+          noImages,
+          log,
+        });
         if (!sourceId) throw new Error("VK source is missing");
         const stored = await storeIngestedPost(db, {
           sourceId,
           authorId,
           post: { ...normalized, raw: post },
-          imageAssetIds,
+          imageAssetIds: images.imageAssetIds,
         });
         if (stored.status === "duplicate") summary.duplicate += 1;
-        else summary.created += 1;
+        else {
+          summary.created += 1;
+          countCover(summary, images.cover);
+        }
       }
 
       if (!dryRun && sourceId) {
