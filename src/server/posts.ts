@@ -9,6 +9,7 @@ import {
   type State,
 } from "../model";
 import { check, type DB, Failure } from "./db";
+import { postLimit } from "./limits";
 export const identity = z.object({ id: z.uuid() });
 export async function audit(
   db: DB,
@@ -75,14 +76,17 @@ export async function change(db: DB, u: User, action: string, raw: unknown) {
     if (!old) {
       const count = (
         await db.query(
-          "select count(a.id)::int as num, p.created>now()-interval '1 day' as fresh from profiles p left join announcements a on a.author=p.id and (a.deleted is null or a.created>now()-interval '1 day') where p.id=actor() group by p.id",
+          "select count(a.id)::int as num, p.created>now()-interval '1 day' as fresh, p.unlimited_posts from profiles p left join announcements a on a.author=p.id and (a.deleted is null or a.created>now()-interval '1 day') where p.id=actor() group by p.id",
         )
       ).rows[0];
       check(
         count.num <
-          (count.fresh
-            ? Math.min(settings.max_posts, settings.new_limit)
-            : settings.max_posts),
+          postLimit(
+            count.unlimited_posts,
+            count.fresh,
+            settings.max_posts,
+            settings.new_limit,
+          ),
         "Исчерпан лимит объявлений",
         429,
       );
