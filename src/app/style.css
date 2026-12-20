@@ -858,6 +858,13 @@ button.primary {
   box-shadow: var(--in);
   white-space: pre-line;
 }
+.source {
+  font-size: 0.9em;
+}
+.source .btn {
+  padding: 4px 10px;
+  font-size: 0.9em;
+}
 .scroll {
   overflow: auto;
   background: white;
