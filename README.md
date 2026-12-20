@@ -80,6 +80,10 @@ npm start
 
 В другом терминале запустите `npm run e2e`. Playwright работает с локальным сервером, почтой и тестовыми пользователями на демобазе. Нужны данные seed, включённая премодерация и исходные шаблоны. Набор включает интеграционные проверки SQL и API, клавиатуры, reduced motion и axe. Используйте отдельную локальную БД, тесты создают и удаляют собственные записи и перезаписывают снимки в docs. Серия частых повторов может исчерпать 10-минутный лимит входов. В tests/unit находятся проверки Vitest. Результаты и сравнение — [в журнале](ds/playbook.md).
 
+## Telegram (MTProto)
+
+Каналы читаются через пользовательский аккаунт и MTProto (`telegram` / GramJS, StringSession), не через Bot API и не через веб-превью t.me/s. Модуль `src/server/ingest/tg/client.ts`: `connect(apiId, apiHash, session)`, `getChannelHistory`, `downloadPhoto`, `disconnect`. api_id и api_hash — на https://my.telegram.org/apps. Сессию один раз получают командой `npm run tg:login` и хранят как секрет.
+
 ## Развёртывание
 
 1. Подготовьте отдельную PostgreSQL 17 с pg_trgm, закрытую для посетителей. Создайте владельца БД и непривилегированную LOGIN-роль fvt_app без BYPASSRLS. Настройте TLS и секреты через окружение. Пример переменных в .env.example.
