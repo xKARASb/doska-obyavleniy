@@ -14,6 +14,12 @@ export type NormalizedPost = {
   template: "txt" | "photo" | "print";
   category: "news";
   photoUrls: string[];
+  /**
+   * Идентификаторы сообщений Telegram с фото.
+   * Скачивание идёт через downloadPhoto(message), не по URL.
+   * Для VK поле не задаётся.
+   */
+  photoRefs?: number[];
 };
 
 export type NormalizeSkipReason = "ads" | "empty";
