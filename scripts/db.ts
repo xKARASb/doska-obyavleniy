@@ -31,6 +31,14 @@ try {
         ).rowCount
       )
         await c.query(readFileSync("db/002.sql", "utf8"));
+      if (
+        (
+          await c.query(
+            "insert into migrations values('003') on conflict do nothing",
+          )
+        ).rowCount
+      )
+        await c.query(readFileSync("db/003.sql", "utf8"));
       break;
     case "catalog":
       await seed(c, false);
