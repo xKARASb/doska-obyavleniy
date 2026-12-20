@@ -1,0 +1,30 @@
+[
+  {
+    "id": 70,
+    "date": 1700000900,
+    "text": "Одиночный текстовый пост.",
+    "hasPhoto": false,
+    "groupedId": null
+  },
+  {
+    "id": 71,
+    "date": 1700000910,
+    "text": "",
+    "hasPhoto": true,
+    "groupedId": "album-a"
+  },
+  {
+    "id": 72,
+    "date": 1700000910,
+    "text": "Альбом после текстового поста.",
+    "hasPhoto": true,
+    "groupedId": "album-a"
+  },
+  {
+    "id": 73,
+    "date": 1700000920,
+    "text": "Ещё один одиночный пост.",
+    "hasPhoto": false,
+    "groupedId": null
+  }
+]
