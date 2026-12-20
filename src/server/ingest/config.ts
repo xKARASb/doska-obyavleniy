@@ -14,9 +14,16 @@ export type TgConfig = {
   channels: string[];
 };
 
+export type ImageConfig = {
+  provider: string;
+  apiKey?: string;
+  model?: string;
+};
+
 export type IngestConfig = {
   vk?: VkConfig;
   tg?: TgConfig;
+  images?: ImageConfig;
   authorId?: string;
 };
 
@@ -59,6 +66,9 @@ const ingestEnv = z.object({
   TG_SESSION: optionalText,
   TG_CHANNELS: optionalCsv,
   INGEST_AUTHOR_ID: optionalUuid,
+  IMAGE_PROVIDER: optionalText,
+  IMAGE_API_KEY: optionalText,
+  IMAGE_MODEL: optionalText,
 });
 
 export function loadIngestConfig(env: EnvSource = process.env): IngestConfig {
@@ -70,6 +80,9 @@ export function loadIngestConfig(env: EnvSource = process.env): IngestConfig {
     TG_SESSION: env.TG_SESSION,
     TG_CHANNELS: env.TG_CHANNELS,
     INGEST_AUTHOR_ID: env.INGEST_AUTHOR_ID,
+    IMAGE_PROVIDER: env.IMAGE_PROVIDER,
+    IMAGE_API_KEY: env.IMAGE_API_KEY,
+    IMAGE_MODEL: env.IMAGE_MODEL,
   });
   const config: IngestConfig = {};
   if (parsed.VK_TOKEN && parsed.VK_GROUP_IDS)
@@ -87,6 +100,11 @@ export function loadIngestConfig(env: EnvSource = process.env): IngestConfig {
       channels: parsed.TG_CHANNELS,
     };
   if (parsed.INGEST_AUTHOR_ID) config.authorId = parsed.INGEST_AUTHOR_ID;
+  if (parsed.IMAGE_PROVIDER && parsed.IMAGE_PROVIDER !== "none") {
+    config.images = { provider: parsed.IMAGE_PROVIDER };
+    if (parsed.IMAGE_API_KEY) config.images.apiKey = parsed.IMAGE_API_KEY;
+    if (parsed.IMAGE_MODEL) config.images.model = parsed.IMAGE_MODEL;
+  }
   return config;
 }
 
@@ -116,4 +134,14 @@ export function requireIngestAuthorId(
   if (!config.authorId)
     throw new Error("Ingest author is not configured: set INGEST_AUTHOR_ID");
   return config.authorId;
+}
+
+export function requireImageConfig(
+  config: IngestConfig = loadIngestConfig(),
+): ImageConfig {
+  if (!config.images)
+    throw new Error(
+      "Image generation is not configured: set IMAGE_PROVIDER (and IMAGE_API_KEY when the provider needs it)",
+    );
+  return config.images;
 }
