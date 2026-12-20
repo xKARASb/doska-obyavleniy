@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { fileName, original, templates, type Theme } from "../../model";
 import type { Queryable } from "../media";
+import type { NormalizedPost } from "./types";
 
 export type { Queryable };
 
@@ -18,18 +19,16 @@ export type SourceRow = {
   updated: Date;
 };
 
-/** Normalized ingest post. Defined here so CLI store does not depend on types.ts. */
-export type IngestPostInput = {
-  externalId: string;
-  sourceUrl: string;
+/** Store input. Compatible with NormalizedPost; `raw` is optional and defaults to the post. */
+export type IngestPostInput = Omit<
+  NormalizedPost,
+  "publishedAt" | "filename" | "template" | "category" | "photoUrls"
+> & {
   publishedAt: Date | string;
-  title: string;
-  description: string;
-  tags: string;
   filename?: string;
   template: Theme | string;
   category?: string;
-  raw: unknown;
+  raw?: unknown;
 };
 
 export type StoreIngestedResult = {
@@ -181,7 +180,7 @@ export async function storeIngestedPost(
        values($1,$2,$3::jsonb)
        on conflict (source_id, external_post_id) do nothing
        returning source_id`,
-      [sourceId, post.externalId, JSON.stringify(post.raw ?? {})],
+      [sourceId, post.externalId, JSON.stringify(post.raw ?? post)],
     );
     if (!claimed.rowCount) {
       const existing = await db.query(

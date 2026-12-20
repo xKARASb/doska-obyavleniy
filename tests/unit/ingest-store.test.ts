@@ -15,6 +15,7 @@ import {
   ensureIngestAuthor,
   INGEST_AUTHOR_ID,
 } from "../../scripts/ingest-author";
+import type { NormalizedPost } from "../../src/server/ingest/types";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const url = process.env.OWNER_URL;
@@ -30,6 +31,12 @@ const sample = (over: Partial<IngestPostInput> = {}): IngestPostInput => ({
   raw: { id: 1, text: "Текст поста" },
   ...over,
 });
+
+type _NormalizedFitsStore = NormalizedPost extends IngestPostInput
+  ? true
+  : never;
+const _normalizedFitsStore: _NormalizedFitsStore = true;
+void _normalizedFitsStore;
 
 describe("clipIngestFields", () => {
   it("обрезает title, description и tags по лимитам объявления", () => {
@@ -91,7 +98,6 @@ describe.skipIf(!url)("ingest store", () => {
       await c.query("delete from sources where id = any($1::uuid[])", [
         createdSources,
       ]);
-    await c.query("delete from categories where slug='news'");
     await c.end();
   });
 
@@ -170,7 +176,7 @@ describe.skipIf(!url)("ingest store", () => {
         )
       ).rows[0];
       expect(ad.status).toBe("pending_review");
-      expect(ad.category).toBe("other");
+      expect(ad.category).toBe("news");
       expect(ad.title).toHaveLength(100);
       expect(ad.description).toHaveLength(4000);
       expect(ad.tags).toHaveLength(180);
@@ -218,15 +224,24 @@ describe.skipIf(!url)("ingest store", () => {
     }
   });
 
-  it("кладёт пост в news, если категория есть", async () => {
-    await c.query(
-      "insert into categories(slug,name,position) values('news','Новости',20) on conflict do nothing",
-    );
+  it("принимает NormalizedPost без raw и кладёт в news", async () => {
     const src = await source();
+    const normalized: NormalizedPost = {
+      externalId: "news-1",
+      sourceUrl: "https://vk.com/wall-1_1",
+      publishedAt: new Date("2026-12-01T12:00:00Z"),
+      title: "Новость",
+      description: "Текст",
+      tags: "ФВТ",
+      filename: "NEWS.EXE",
+      template: "photo",
+      category: "news",
+      photoUrls: ["https://example.invalid/p.jpg"],
+    };
     const created = await storeIngestedPost(c, {
       sourceId: src.id,
       authorId: INGEST_AUTHOR_ID,
-      post: sample({ externalId: "news-1", template: "photo" }),
+      post: normalized,
     });
     createdPosts.push(created.announcementId!);
     const ad = (
@@ -240,5 +255,33 @@ describe.skipIf(!url)("ingest store", () => {
       template: "photo",
       status: "pending_review",
     });
+    const ingested = (
+      await c.query(
+        "select raw from ingested where source_id=$1 and external_post_id=$2",
+        [src.id, normalized.externalId],
+      )
+    ).rows[0];
+    expect(ingested.raw.externalId).toBe("news-1");
+  });
+
+  it("падает на other, если категории news нет", async () => {
+    const src = await source();
+    await c.query("update categories set active=false where slug='news'");
+    try {
+      const created = await storeIngestedPost(c, {
+        sourceId: src.id,
+        authorId: INGEST_AUTHOR_ID,
+        post: sample({ externalId: "fallback-other" }),
+      });
+      createdPosts.push(created.announcementId!);
+      const ad = (
+        await c.query("select category from announcements where id=$1", [
+          created.announcementId,
+        ])
+      ).rows[0];
+      expect(ad.category).toBe("other");
+    } finally {
+      await c.query("update categories set active=true where slug='news'");
+    }
   });
 });
