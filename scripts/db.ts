@@ -42,6 +42,14 @@ try {
       if (
         (
           await c.query(
+            "insert into migrations values('004') on conflict do nothing",
+          )
+        ).rowCount
+      )
+        await c.query(readFileSync("db/004.sql", "utf8"));
+      if (
+        (
+          await c.query(
             "insert into migrations values('005') on conflict do nothing",
           )
         ).rowCount
