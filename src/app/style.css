@@ -858,6 +858,33 @@ button.primary {
   box-shadow: var(--in);
   white-space: pre-line;
 }
+.scroll {
+  overflow: auto;
+  background: white;
+  box-shadow: var(--in);
+}
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+.grid th,
+.grid td {
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #808080;
+}
+.grid th {
+  background: var(--silver);
+  box-shadow: var(--out);
+  white-space: nowrap;
+}
+.grid td.error {
+  color: #8f0000;
+  background: white;
+  padding: 6px 8px;
+}
 .error {
   color: #8f0000;
   background: white;

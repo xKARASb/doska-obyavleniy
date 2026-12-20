@@ -2,7 +2,13 @@ import { notFound } from "next/navigation";
 import { states, type User } from "../model";
 import { Panel } from "./Shell";
 import { type DB } from "../server/db";
-import { posts, categories, library, type Params } from "../server/read";
+import {
+  posts,
+  categories,
+  library,
+  sources,
+  type Params,
+} from "../server/read";
 import { Search, PostActions, Paging } from "./Pages";
 import { Action } from "./Actions";
 import { AssetManager } from "./AssetManager";
@@ -19,6 +25,7 @@ export async function Admin(
     ["", "Журнал"],
     ["announcements", "Модерация"],
     ["reports", "Жалобы"],
+    ["sources", "Источники"],
     ...(admin
       ? [
           ["users", "Пользователи"],
@@ -50,6 +57,48 @@ export async function Admin(
       </div>
     </Panel>
   );
+  if (section[0] === "sources") {
+    const list = await sources(db);
+    return wrap(
+      <>
+        {!list.length && "Источников нет"}
+        {!!list.length && (
+          <div className="scroll">
+            <table className="grid">
+              <thead>
+                <tr>
+                  <th>Тип</th>
+                  <th>Внешний id</th>
+                  <th>Название</th>
+                  <th>Вкл.</th>
+                  <th>Курсор</th>
+                  <th>Ошибка</th>
+                  <th>Постов</th>
+                  <th>Обновлено</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.kind}</td>
+                    <td>{row.external_id}</td>
+                    <td>{row.title}</td>
+                    <td>{row.enabled ? "да" : "нет"}</td>
+                    <td>{row.cursor || "—"}</td>
+                    <td className={row.last_error ? "error" : undefined}>
+                      {row.last_error || "—"}
+                    </td>
+                    <td>{row.ingested}</td>
+                    <td>{row.updated.toLocaleString("ru-RU")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </>,
+    );
+  }
   if (section[0] === "assets")
     return wrap(<AssetManager assets={await library(db, true)} />);
   if (section[0] === "announcements") {

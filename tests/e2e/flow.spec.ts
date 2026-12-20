@@ -222,6 +222,7 @@ test("SQL и API", async ({ page }) => {
     "/admin",
     "/admin/categories",
     "/admin/assets",
+    "/admin/sources",
     "/admin/users",
     "/profile/settings",
     "/profile/drafts",
@@ -284,6 +285,7 @@ test("Права, настройки и восстановление досту�
     await op("login", { email, password: reset.password });
     expect((await page.request.get("/admin/users")).status()).toBe(404);
     expect((await page.request.get("/admin/reports")).status()).toBe(200);
+    expect((await page.request.get("/admin/sources")).status()).toBe(200);
   } finally {
     await db.query("delete from categories where slug=$1", [category.slug]);
   }
