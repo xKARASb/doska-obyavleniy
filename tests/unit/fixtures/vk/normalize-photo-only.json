@@ -1,0 +1,24 @@
+{
+  "id": 50,
+  "owner_id": -100,
+  "from_id": -100,
+  "date": 1700001300,
+  "text": "",
+  "attachments": [
+    {
+      "type": "photo",
+      "photo": {
+        "id": 1001,
+        "owner_id": -100,
+        "sizes": [
+          {
+            "type": "x",
+            "url": "https://example.invalid/only.jpg",
+            "width": 604,
+            "height": 453
+          }
+        ]
+      }
+    }
+  ]
+}

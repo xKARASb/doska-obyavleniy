@@ -1,0 +1,16 @@
+{
+  "id": 49,
+  "owner_id": -100,
+  "from_id": -100,
+  "date": 1700001200,
+  "text": "   ",
+  "attachments": [
+    {
+      "type": "video",
+      "video": {
+        "id": 1,
+        "owner_id": -100
+      }
+    }
+  ]
+}

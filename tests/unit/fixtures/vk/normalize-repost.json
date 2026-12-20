@@ -1,0 +1,39 @@
+{
+  "id": 47,
+  "owner_id": -100,
+  "from_id": -100,
+  "date": 1700001000,
+  "text": "",
+  "copy_history": [
+    {
+      "id": 9,
+      "owner_id": -200,
+      "from_id": -200,
+      "date": 1699990000,
+      "text": "Оригинальный текст репоста из другого паблика.",
+      "attachments": [
+        {
+          "type": "photo",
+          "photo": {
+            "id": 901,
+            "owner_id": -200,
+            "sizes": [
+              {
+                "type": "m",
+                "url": "https://example.invalid/repost-m.jpg",
+                "width": 130,
+                "height": 87
+              },
+              {
+                "type": "z",
+                "url": "https://example.invalid/repost-z.jpg",
+                "width": 1080,
+                "height": 720
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
