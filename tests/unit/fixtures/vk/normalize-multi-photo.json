@@ -1,0 +1,51 @@
+{
+  "id": 43,
+  "owner_id": -100,
+  "from_id": -100,
+  "date": 1700000600,
+  "text": "Фотоотчёт с дня открытых дверей факультета вычислительной техники. Гости смотрели лаборатории, общались с преподавателями и студентами, а вечером прошла открытая лекция.",
+  "attachments": [
+    {
+      "type": "photo",
+      "photo": {
+        "id": 801,
+        "owner_id": -100,
+        "sizes": [
+          {
+            "type": "s",
+            "url": "https://example.invalid/a-s.jpg",
+            "width": 75,
+            "height": 50
+          }
+        ],
+        "orig_photo": {
+          "type": "base",
+          "url": "https://example.invalid/a-orig.jpg",
+          "width": 2560,
+          "height": 1707
+        }
+      }
+    },
+    {
+      "type": "photo",
+      "photo": {
+        "id": 802,
+        "owner_id": -100,
+        "sizes": [
+          {
+            "type": "x",
+            "url": "https://example.invalid/b-x.jpg",
+            "width": 604,
+            "height": 403
+          },
+          {
+            "type": "y",
+            "url": "https://example.invalid/b-y.jpg",
+            "width": 807,
+            "height": 538
+          }
+        ]
+      }
+    }
+  ]
+}

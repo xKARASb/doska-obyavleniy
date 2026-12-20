@@ -1,0 +1,48 @@
+{
+  "id": 42,
+  "owner_id": -100,
+  "from_id": -100,
+  "date": 1700000500,
+  "text": "Снимок с хакатона",
+  "attachments": [
+    {
+      "type": "photo",
+      "photo": {
+        "id": 701,
+        "owner_id": -100,
+        "sizes": [
+          {
+            "type": "s",
+            "url": "https://example.invalid/s.jpg",
+            "width": 75,
+            "height": 56
+          },
+          {
+            "type": "m",
+            "url": "https://example.invalid/m.jpg",
+            "width": 130,
+            "height": 97
+          },
+          {
+            "type": "x",
+            "url": "https://example.invalid/x.jpg",
+            "width": 604,
+            "height": 453
+          },
+          {
+            "type": "w",
+            "url": "https://example.invalid/w.jpg",
+            "width": 1280,
+            "height": 960
+          }
+        ]
+      }
+    },
+    {
+      "type": "link",
+      "link": {
+        "url": "https://example.invalid/page"
+      }
+    }
+  ]
+}
