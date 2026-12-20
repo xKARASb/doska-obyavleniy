@@ -865,6 +865,14 @@ button.primary {
   padding: 4px 10px;
   font-size: 0.9em;
 }
+.src {
+  display: inline-block;
+  font: 11px/1 var(--mono);
+  padding: 2px 5px;
+  background: var(--blue);
+  color: white;
+  vertical-align: middle;
+}
 .scroll {
   overflow: auto;
   background: white;

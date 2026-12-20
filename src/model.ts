@@ -119,6 +119,7 @@ export type Ad = Omit<z.infer<typeof form>, "images"> & {
   mine?: boolean;
   saved?: boolean;
   source_url?: string | null;
+  ingest_kind?: "vk" | "tg" | null;
 };
 export type Category = {
   slug: string;

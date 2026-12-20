@@ -120,6 +120,14 @@ export async function Admin(
             </h2>
             <p>
               {a.name} · {states[a.status]}
+              {(a.ingest_kind === "vk" || a.ingest_kind === "tg") && (
+                <>
+                  {" "}
+                  <span className="src">
+                    {a.ingest_kind === "vk" ? "VK" : "TG"}
+                  </span>
+                </>
+              )}
             </p>
             {a.description}
             <PostActions a={a} admin />

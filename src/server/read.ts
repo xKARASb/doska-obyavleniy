@@ -2,6 +2,10 @@ import { type DB } from "./db";
 import type { Ad, Category, Asset } from "../model";
 import { safeSourceUrl } from "../source";
 export type Params = Record<string, string>;
+export type QueueFrom = "ingest" | "users" | "all";
+export function queueFrom(s: Params): QueueFrom {
+  return s.from === "ingest" || s.from === "users" ? s.from : "all";
+}
 export type SourceRow = {
   id: string;
   kind: "vk" | "tg";
@@ -74,6 +78,17 @@ export async function posts(
     );
   if (s.price)
     where.push(s.price === "yes" ? "a.price is not null" : "a.price is null");
+  if (scope === "admin") {
+    const from = queueFrom(s);
+    if (from === "ingest")
+      where.push(
+        "exists(select 1 from ingested ing where ing.announcement_id=a.id)",
+      );
+    else if (from === "users")
+      where.push(
+        "not exists(select 1 from ingested ing where ing.announcement_id=a.id)",
+      );
+  }
   const q = `select a.id,a.version,a.category,a.title,a.filename,a.tags,coalesce(a.price::text,'') as price,a.currency,a.anonymous,a.template,a.design_config,a.sold,
  ${full ? "a.description,a.contact" : "left(a.description,540) as description,case when length(a.contact)<40 then a.contact else null end as contact"},
  ${scope === "one" ? "a.source_url," : ""}
@@ -82,7 +97,11 @@ export async function posts(
  case when a.author=actor() or staff() then a.reason end as reason,
  ${state} as status,a.published,a.expires,coalesce(a.author=actor(),false) as mine,f.uid is not null as saved,likes(a.id) as likes,
  (select count(*)::int from views where post=a.id) as views,
- coalesce((select json_agg(json_build_object('id',b.id,'path',b.path,'title',b.title,'crop',i.crop,'sticker',b.sticker) order by i.position) from images i join assets b on b.id=i.asset and b.active where i.post=a.id),'[]') as images
+ coalesce((select json_agg(json_build_object('id',b.id,'path',b.path,'title',b.title,'crop',i.crop,'sticker',b.sticker) order by i.position) from images i join assets b on b.id=i.asset and b.active where i.post=a.id),'[]') as images${
+   scope === "admin"
+     ? ",(select src.kind from ingested ing join sources src on src.id=ing.source_id where ing.announcement_id=a.id order by ing.fetched_at desc limit 1) as ingest_kind"
+     : ""
+ }
  from announcements a join profiles p on p.id=a.author join categories c on c.slug=a.category left join categories parent on parent.slug=c.parent left join favorites f on f.post=a.id and f.uid=actor()
  where ${where.join(" and ")} order by ${s.sort === "popular" ? "likes desc,views desc," : scope === "admin" || scope === "mine" ? "a.updated desc," : ""}a.published desc nulls last,a.id limit ${limit + 1} offset ${bind((page - 1) * limit)}`;
   const rows = (await db.query(q, params)).rows as Ad[];
