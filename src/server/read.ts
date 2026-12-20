@@ -1,6 +1,29 @@
 import { type DB } from "./db";
 import type { Ad, Category, Asset } from "../model";
 export type Params = Record<string, string>;
+export type SourceRow = {
+  id: string;
+  kind: "vk" | "tg";
+  external_id: string;
+  title: string;
+  enabled: boolean;
+  cursor: string | null;
+  last_error: string | null;
+  updated: Date;
+  ingested: number;
+};
+export async function sources(db: DB): Promise<SourceRow[]> {
+  return (
+    await db.query(
+      `select s.id,s.kind,s.external_id,s.title,s.enabled,s.cursor,s.last_error,s.updated,
+ count(i.external_post_id)::int as ingested
+ from sources s left join ingested i on i.source_id=s.id
+ where staff()
+ group by s.id
+ order by s.kind,s.title,s.external_id`,
+    )
+  ).rows;
+}
 export async function categories(db: DB, all = false): Promise<Category[]> {
   return (
     await db.query(
