@@ -54,12 +54,12 @@ describe("Image provider registry", () => {
     expect(png.equals(fixturePng)).toBe(true);
     expect(png.equals(FAKE_PNG)).toBe(true);
   });
-  it("держит openai и replicate в карте и не реализует HTTP", () => {
+  it("держит openai и replicate в карте", () => {
     expect(imageProviders.has("openai")).toBe(true);
     expect(imageProviders.has("replicate")).toBe(true);
-    expect(() => createImageProvider({ provider: "openai" })).toThrow(
-      /openai.*not implemented/,
-    );
+    expect(
+      createImageProvider({ provider: "openai", apiKey: "test-key" }).name,
+    ).toBe("openai");
     expect(() => createImageProvider({ provider: "replicate" })).toThrow(
       /replicate.*not implemented/,
     );
@@ -110,8 +110,6 @@ describe("Image config", () => {
       provider: "openai",
       apiKey: "img-key",
     });
-    expect(() => createImageProvider(requireImageConfig(config))).toThrow(
-      /openai.*not implemented/,
-    );
+    expect(createImageProvider(requireImageConfig(config)).name).toBe("openai");
   });
 });
