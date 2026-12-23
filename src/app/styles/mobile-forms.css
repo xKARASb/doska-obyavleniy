@@ -74,4 +74,17 @@
     justify-self: start;
     padding: 8px 16px;
   }
+  .empty {
+    margin: 14px auto;
+    max-width: none;
+  }
+  .empty > .bar .btn {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .empty-body .btn {
+    min-height: 44px;
+    min-width: 120px;
+  }
 }
