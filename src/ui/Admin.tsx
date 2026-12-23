@@ -12,6 +12,7 @@ import {
 import { Search, PostActions, Paging } from "./Pages";
 import { Action } from "./Actions";
 import { AssetManager } from "./AssetManager";
+import { AdminTabs } from "./AdminTabs";
 export async function Admin(
   db: DB,
   u: User,
@@ -41,17 +42,7 @@ export async function Admin(
   const wrap = (content: React.ReactNode, len = 0) => (
     <Panel title={"ADMIN.EXE — " + section[1]} wide>
       <div className="stack">
-        <div className="line">
-          {sections.map(([key, title]) => (
-            <a
-              className="btn"
-              key={key}
-              href={"/admin" + (key ? "/" + key : "")}
-            >
-              {title}
-            </a>
-          ))}
-        </div>
+        <AdminTabs sections={sections} current={section[0]} />
         {content}
         <Paging s={s} page={page} more={len > 12} path={path} />
       </div>

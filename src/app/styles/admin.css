@@ -25,3 +25,6 @@
   background: white;
   padding: 6px 8px;
 }
+.admin-tabs {
+  max-width: 100%;
+}
