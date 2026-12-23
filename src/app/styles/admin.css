@@ -31,6 +31,32 @@
 .admin-source-cards {
   display: none;
 }
+.tpl {
+  display: inline-block;
+  font: 11px/1 var(--mono);
+  padding: 2px 5px;
+  background: var(--silver);
+  box-shadow: var(--out);
+  vertical-align: middle;
+}
+.moderation-preview {
+  margin: 8px 0;
+}
+.moderation-preview summary {
+  display: inline-block;
+  margin-bottom: 6px;
+  background: var(--silver);
+  box-shadow: var(--out);
+  color: #111;
+}
+.moderation-preview summary:hover {
+  background: var(--silver);
+  color: #111;
+}
+.moderation-preview .ad {
+  width: min(100%, 280px);
+  min-height: 0;
+}
 .moderate-actions {
   display: grid;
   gap: 10px;

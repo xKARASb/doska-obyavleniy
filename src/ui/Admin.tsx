@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { states, type User } from "../model";
+import { states, templates as templateNames, type User } from "../model";
 import { Panel } from "./Shell";
 import { type DB } from "../server/db";
 import {
@@ -9,7 +9,7 @@ import {
   sources,
   type Params,
 } from "../server/read";
-import { Search, PostActions, Paging } from "./Pages";
+import { Search, PostActions, Paging, ModerationPreview } from "./Pages";
 import { Action } from "./Actions";
 import { AssetManager } from "./AssetManager";
 import { AdminTabs } from "./AdminTabs";
@@ -138,8 +138,10 @@ export async function Admin(
                     {a.ingest_kind === "vk" ? "VK" : "TG"}
                   </span>
                 </>
-              )}
+              )}{" "}
+              <span className="tpl">{templateNames[a.template]}</span>
             </p>
+            <ModerationPreview a={a} />
             {a.description}
             <PostActions a={a} admin />
           </div>

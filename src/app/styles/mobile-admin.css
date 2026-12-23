@@ -99,6 +99,20 @@
     min-height: 44px;
     min-width: 44px;
   }
+  .moderation-preview {
+    width: 100%;
+  }
+  .moderation-preview summary {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+  .moderation-preview .ad {
+    width: 100%;
+    max-width: none;
+  }
   .moderate-actions {
     justify-items: stretch;
   }

@@ -1,4 +1,11 @@
-import { type Ad, type Category, type User, states, isStaff } from "../model";
+import {
+  type Ad,
+  type Category,
+  type User,
+  states,
+  isStaff,
+  templates,
+} from "../model";
 import { safeSourceUrl } from "../source";
 import { Action, Share } from "./Actions";
 import { Panel } from "./Shell";
@@ -107,6 +114,14 @@ export function Search({
       )}
       <button className="primary">Найти</button>
     </form>
+  );
+}
+export function ModerationPreview({ a }: { a: Ad }) {
+  return (
+    <details className="moderation-preview" open>
+      <summary>Превью на стене · {templates[a.template]}</summary>
+      <Poster a={a} preview />
+    </details>
   );
 }
 export function PostActions({ a, admin = false }: { a: Ad; admin?: boolean }) {
