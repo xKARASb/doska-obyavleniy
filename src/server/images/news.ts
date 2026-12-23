@@ -57,13 +57,13 @@ function uniqueIds(ids: string[]): string[] {
 }
 
 function assembleIds(
-  coverId: string | null,
   photoAssetIds: string[],
+  coverId: string | null,
   stickerId: string | null,
 ): string[] {
   const photos = uniqueIds([
-    ...(coverId ? [coverId] : []),
     ...photoAssetIds,
+    ...(photoAssetIds.length === 0 && coverId ? [coverId] : []),
   ]).slice(0, NEWS_PHOTO_MAX);
   if (stickerId && !photos.includes(stickerId)) photos.push(stickerId);
   return photos;
@@ -104,7 +104,8 @@ async function generateCover(
       tags: post.tags,
     });
     const buffer = await provider.generate({ prompt, negativePrompt });
-    if (!buffer?.length) throw new Error("Image provider returned an empty buffer");
+    if (!buffer?.length)
+      throw new Error("Image provider returned an empty buffer");
     const title = post.title.trim() || post.sourceTitle.trim() || "Новость";
     const asset = await saveStyledImage(db, buffer, {
       source: post.sourceUrl,
@@ -156,8 +157,8 @@ async function newsSticker(
 }
 
 /**
- * Cover first (generate, else library), then the post's own photos (≤4),
- * then an optional sticker. Image errors are logged; the post still stores.
+ * Post photos first (≤4). Generate, else library, only when the post has
+ * no photo. Optional sticker last. Image errors are logged; the post still stores.
  */
 export async function resolveNewsImages(
   db: Queryable,
@@ -174,26 +175,28 @@ export async function resolveNewsImages(
     let coverId: string | null = null;
     let cover: NewsCoverKind = "none";
 
-    if (!dryRun && usableProvider(provider)) {
-      coverId = await generateCover(db, post, provider, log);
-      if (coverId) cover = "generated";
-    }
+    if (photos.length === 0) {
+      if (!dryRun && usableProvider(provider)) {
+        coverId = await generateCover(db, post, provider, log);
+        if (coverId) cover = "generated";
+      }
 
-    if (!coverId) {
-      coverId = await libraryCover(db, post, log);
-      if (coverId) cover = "library";
+      if (!coverId) {
+        coverId = await libraryCover(db, post, log);
+        if (coverId) cover = "library";
+      }
     }
 
     const stickerId = await newsSticker(db, post, log);
     return {
-      imageAssetIds: assembleIds(coverId, photos, stickerId),
+      imageAssetIds: assembleIds(photos, coverId, stickerId),
       cover,
       stickerId,
     };
   } catch (error) {
     log(`news images skipped: ${post.sourceUrl}`, error);
     return {
-      imageAssetIds: assembleIds(null, photos, null),
+      imageAssetIds: assembleIds(photos, null, null),
       cover: "none",
       stickerId: null,
     };

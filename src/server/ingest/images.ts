@@ -39,9 +39,10 @@ export function countCover(
 }
 
 /**
- * After post photos are saved: generate or pick a cover, then keep photos
- * and an optional sticker. `--no-images` leaves the downloaded photos as-is.
- * Image errors stay inside resolveNewsImages; ingest still stores the post.
+ * After post photos are saved: keep those photos first. Generate, then
+ * library, only when the post has no photo. `--no-images` leaves the
+ * downloaded photos as-is. Image errors stay inside resolveNewsImages;
+ * ingest still stores the post.
  */
 export async function resolveIngestImages(
   db: Queryable,
