@@ -1,0 +1,11 @@
+@media (max-width: 740px) {
+  .panel {
+    margin: 12px auto;
+  }
+  input,
+  select,
+  button,
+  .btn {
+    min-height: 42px;
+  }
+}

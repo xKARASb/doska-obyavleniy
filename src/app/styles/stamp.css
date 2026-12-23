@@ -1,0 +1,26 @@
+.stamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0014a8;
+  color: white;
+  border: 3px solid var(--sky);
+  text-decoration: none;
+  font: bold calc(10 * var(--unit))/1.15 var(--display);
+  text-align: center;
+}
+.stamp > img {
+  width: 44%;
+}
+.stamp span img {
+  display: block;
+  width: 44%;
+  margin: 10px auto;
+}
+
+@media (min-width: 981px) {
+  .stamp {
+    margin-top: calc(24 * var(--unit));
+    margin-bottom: calc(5 * var(--unit));
+  }
+}

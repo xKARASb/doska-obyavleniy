@@ -1,0 +1,47 @@
+.t-pro,
+.t-delivery,
+.t-course {
+  box-shadow:
+    var(--out),
+    -5px 5px white,
+    -8px 8px #555,
+    -11px 11px #eee,
+    -14px 14px #111;
+}
+.t-alert .content > .picture,
+.t-job .content > .picture,
+.t-time .content > .picture,
+.t-course .content > .picture {
+  width: 31%;
+  height: calc(34 * var(--unit));
+}
+.t-delivery .poster,
+.t-course .poster,
+.t-txt .poster {
+  --bg: white;
+  --title: #ba0600;
+  --fg: black;
+  --shadow: var(--yellow);
+}
+.t-course .second {
+  float: right;
+  background: black;
+  height: calc(104 * var(--unit));
+  margin: 0 0 0 8px;
+}
+.t-course .content > .picture {
+  width: 12%;
+}
+.t-course .copy {
+  display: block;
+  margin-top: 10px;
+}
+.t-course .credit {
+  color: navy;
+}
+
+@media (min-width: 981px) {
+  .t-course .second {
+    height: calc(98 * var(--unit));
+  }
+}

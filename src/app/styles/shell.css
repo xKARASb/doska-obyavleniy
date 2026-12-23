@@ -1,0 +1,144 @@
+.shell {
+  max-width: 1500px;
+  margin: auto;
+  padding: calc(3 * var(--unit));
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.bar {
+  background: linear-gradient(100deg, #000080, #1084d0);
+  display: flex;
+  align-items: center;
+  color: white;
+  padding: 3px 4px 3px 9px;
+  gap: 4px;
+  font: bold max(14px, calc(7 * var(--unit)))/1.2 var(--mono);
+}
+.bar > :first-child {
+  flex: 1;
+  color: white;
+  text-decoration: none;
+  margin: 0;
+  font: inherit;
+}
+.bar .btn,
+.bar b {
+  font: bold 17px/1 Arial;
+  padding: 4px;
+  width: 26px;
+  height: 26px;
+}
+nav,
+.address,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: var(--out);
+  padding: 5px 10px;
+  font:
+    calc(7.5 * var(--unit) + 2px) "PT Serif",
+    serif;
+}
+nav a,
+summary,
+footer a {
+  color: black;
+  text-decoration: none;
+  padding: 5px 7px;
+}
+nav a:hover,
+summary:hover,
+footer a:hover,
+.create {
+  background: var(--blue);
+  color: white;
+}
+.push {
+  margin-left: auto;
+}
+details {
+  position: relative;
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  display: grid;
+  z-index: 8;
+  padding: 6px;
+  max-height: 70vh;
+  overflow: auto;
+  width: 230px;
+}
+.address {
+  gap: 8px;
+  padding: 7px 12px;
+}
+.address input:not([type="checkbox"], [type="range"]) {
+  padding: 5px 10px;
+  font: bold max(13px, calc(6 * var(--unit))) var(--mono);
+}
+.address label {
+  min-width: max-content;
+  margin-right: 2vw;
+}
+.address input::placeholder {
+  color: black;
+  opacity: 1;
+}
+.address button {
+  font: bold 14px var(--mono);
+  padding: 6px 24px;
+}
+main {
+  flex: 1;
+  background: #0f1fb8 url(/art/f0.webp) center top/100% auto repeat-y;
+  box-shadow: var(--in);
+  margin: 2px;
+  padding: 0 1.65% 18px;
+}
+
+footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font: 700 13px var(--mono);
+}
+
+.address button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.connection {
+  position: fixed;
+  left: 8px;
+  bottom: 8px;
+  padding: 12px;
+  z-index: 8;
+}
+
+.address .down {
+  flex: none;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+
+@media (min-width: 981px) {
+  header > .bar {
+    min-height: calc(17 * var(--unit));
+  }
+  header > nav {
+    min-height: calc(19 * var(--unit));
+  }
+  header > .address {
+    min-height: calc(23 * var(--unit));
+  }
+}

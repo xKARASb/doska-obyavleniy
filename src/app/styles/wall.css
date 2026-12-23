@@ -1,0 +1,111 @@
+.mast {
+  display: grid;
+  grid-template-columns: 62fr 398fr 42fr 50fr;
+  gap: 1%;
+  align-items: center;
+  text-align: center;
+  font: bold calc(8 * var(--unit))/1.14 var(--display);
+  color: var(--sky);
+  min-height: calc(62 * var(--unit));
+  padding: 5px 0;
+}
+.mast h1 {
+  font:
+    400 min(2.94vw, 44px)/1.3 "Dela Gothic One",
+    sans-serif;
+  color: var(--yellow);
+  text-shadow: 0.1em 0.1em var(--red);
+  margin: 0 0 0.15em;
+}
+.mast b {
+  text-shadow: 1px 1px 1px black;
+  background: #000050a8;
+}
+.mast img {
+  width: 100%;
+  max-height: calc(46 * var(--unit));
+  object-fit: contain;
+}
+.mast > span,
+.mast strong {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 62/54;
+  background: url(/art/star.svg) center/contain no-repeat;
+  color: var(--yellow);
+}
+.mast strong {
+  background: black;
+  color: #ff4e3d;
+  border: 3px solid var(--yellow);
+  font-size: 1.25em;
+}
+.wall {
+  display: grid;
+  gap: calc(8 * var(--unit));
+}
+.row {
+  display: grid;
+  gap: 1.4%;
+  align-items: stretch;
+}
+.ad {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  padding: calc(3 * var(--unit));
+  min-height: calc(124 * var(--unit));
+  font:
+    700 max(13px, calc(5.9 * var(--unit)))/1.25 Inter,
+    sans-serif;
+  container-type: inline-size;
+}
+.ad .bar {
+  background: var(--blue);
+  font-size: max(12px, calc(6.4 * var(--unit)));
+  min-height: calc(15 * var(--unit));
+  padding: 2px 4px 2px 7px;
+}
+.ad .bar span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ad .bar b {
+  display: grid;
+  place-items: center;
+  box-shadow: var(--out);
+  background: silver;
+  color: #111;
+  line-height: 1;
+  width: calc(11 * var(--unit));
+  height: calc(11 * var(--unit));
+  padding: 0;
+}
+
+.slot {
+  position: relative;
+  display: grid;
+  align-content: stretch;
+}
+.slot .hide-ad {
+  position: absolute;
+  right: calc(3 * var(--unit) + 4px);
+  top: calc(4.5 * var(--unit));
+  padding: 0;
+  min-height: 0;
+  width: max(21px, calc(11 * var(--unit)));
+  height: max(21px, calc(11 * var(--unit)));
+  font: bold 17px/1 Arial;
+}
+.slot .hide-ad:after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+.slot .bar {
+  padding-right: 34px;
+}
+.restore {
+  align-self: start;
+}

@@ -1,0 +1,22 @@
+.t-time .poster,
+.t-paper .poster,
+.t-dialog .poster {
+  --bg: var(--yellow);
+  --fg: #080808;
+  --title: #a60000;
+  --shadow: #fff;
+}
+.t-dialog .headline:before {
+  content: "?";
+  display: inline-block;
+  padding: 6px 16px;
+  background: navy;
+  color: white;
+  border-radius: 100%;
+  margin-right: 10px;
+  text-shadow: none;
+}
+.t-dialog .fake {
+  width: 100px;
+  margin: auto;
+}

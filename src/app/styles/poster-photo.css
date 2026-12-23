@@ -1,0 +1,10 @@
+.t-photo .poster {
+  --title: white;
+  --shadow: black;
+}
+.t-photo .content > .picture {
+  float: none;
+  width: 100%;
+  height: 240px;
+  background: black;
+}

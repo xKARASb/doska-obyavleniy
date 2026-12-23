@@ -1,0 +1,15 @@
+:root {
+  --silver: #c0c0c0;
+  --blue: #000080;
+  --yellow: #ffe410;
+  --red: #db0f0a;
+  --black: #05050a;
+  --sky: #3dc2f5;
+  --mono: "JetBrains Mono", monospace;
+  --display: Oswald, Impact, sans-serif;
+  --out:
+    inset -2px -2px #111, inset 2px 2px white, inset -4px -4px #808080,
+    inset 4px 4px #ddd;
+  --in: inset 2px 2px #555, inset -2px -2px #fff;
+  --unit: clamp(1.65px, 0.168vw, 2.52px);
+}

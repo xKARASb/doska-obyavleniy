@@ -1,0 +1,170 @@
+.poster {
+  --bg: var(--black);
+  --fg: white;
+  --title: #ff8000;
+  --shadow: var(--red);
+  background: var(--bg);
+  color: var(--fg);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 3px;
+  border: 2px inset white;
+  padding: calc(4 * var(--unit)) calc(5 * var(--unit));
+}
+.content {
+  flex: 1;
+  display: flow-root;
+}
+.headline {
+  font: 700 max(21px, calc(14 * var(--unit)))/1.15 var(--display);
+  display: block;
+  text-transform: uppercase;
+  color: var(--title);
+  text-shadow: 0.09em 0.09em var(--shadow);
+  margin-bottom: 0.28em;
+}
+.copy {
+  white-space: pre-line;
+  font-weight: 400;
+  line-height: 1.32;
+}
+.credit,
+.fake,
+.score small {
+  font: bold max(12px, calc(5.7 * var(--unit)))/1.25 var(--mono);
+  margin-top: auto;
+  display: block;
+}
+.score small {
+  margin: 0;
+}
+.fake {
+  box-shadow: var(--out);
+  background: silver;
+  color: black;
+  text-align: center;
+  padding: 9px 5px;
+}
+.picture {
+  display: block;
+  overflow: hidden;
+}
+.picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.content > .picture,
+.second {
+  float: left;
+  width: 36%;
+  height: calc(65 * var(--unit));
+  margin: 0 10px 6px 0;
+}
+.second .picture {
+  height: 100%;
+}
+.stickers {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: auto;
+}
+.stickers .picture {
+  height: 60px;
+  width: 30%;
+}
+
+.poster.navy,
+.poster.ink {
+  --bg: navy;
+  --fg: white;
+  --title: yellow;
+  --shadow: #910000;
+}
+.poster.ink {
+  --bg: black;
+}
+.poster.gold,
+.poster.ice,
+.poster.milk {
+  --bg: var(--yellow);
+  --fg: black;
+  --title: navy;
+  --shadow: white;
+}
+.poster.ice {
+  --bg: var(--sky);
+}
+.poster.milk {
+  --bg: white;
+}
+.poster:not(.auto)
+  :is(.credit, .lothead, .probody > span > span):not(:has(.fake)) {
+  color: var(--fg);
+  background: none;
+}
+.poster.pos-left .content > .picture {
+  float: left;
+  margin: 0 10px 5px 0;
+}
+.poster.pos-right .content > .picture {
+  float: right;
+  margin: 0 0 5px 10px;
+}
+.poster.pos-top .content > .picture,
+.size-tall .content > .picture {
+  width: 100%;
+  height: 150px;
+  float: none;
+  margin: 0 0 8px;
+}
+.pos-right .probody,
+.pos-right.t-friend {
+  flex-direction: row-reverse;
+}
+.t-friend .pos-right {
+  grid-template-columns: 1fr 38%;
+}
+.pos-right .score {
+  order: 1;
+}
+.pos-right .lothead .picture {
+  float: right;
+}
+.size-tall {
+  min-height: 420px;
+}
+@container (max-width:390px) {
+  .headline {
+    font-size: clamp(18px, 7cqw, 26px);
+  }
+  .lots {
+    grid-template-columns: 1fr;
+  }
+  .t-print .fake {
+    width: 100%;
+  }
+  .t-friend .poster {
+    grid-template-columns: 1fr;
+  }
+  .score {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    border: 0;
+  }
+  .score .picture {
+    height: 70px;
+  }
+  .probody {
+    display: block;
+  }
+  .probody > .picture {
+    width: 100%;
+    height: 140px;
+  }
+}

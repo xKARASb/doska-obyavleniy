@@ -1,0 +1,61 @@
+.t-friend .bar,
+.t-paper .bar {
+  background: black;
+}
+.t-friend .poster {
+  --bg: var(--yellow);
+  --title: #003199;
+  --shadow: #fff;
+  --fg: #111;
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  padding: 0;
+  gap: 0;
+}
+.score,
+.friendbody {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+  padding: calc(5 * var(--unit));
+}
+.score {
+  background: #7a008f;
+  color: white;
+  justify-content: space-evenly;
+  border-right: 3px solid white;
+}
+.score small {
+  margin: 0;
+}
+.score > b {
+  font:
+    400 9cqw "Dela Gothic One",
+    Arial;
+  color: yellow;
+  text-shadow: 0.08em 0.08em black;
+}
+.score .picture {
+  height: 130px;
+}
+.friendbody .headline {
+  font:
+    400 max(20px, 5cqw)/1.2 "Dela Gothic One",
+    Arial;
+}
+.friendbody .copy {
+  font:
+    700 max(14px, calc(6.6 * var(--unit))) "PT Serif",
+    serif;
+  text-align: left;
+}
+
+.t-friend .pos-top {
+  grid-template-columns: 1fr;
+}
+.t-friend .pos-top .score {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}

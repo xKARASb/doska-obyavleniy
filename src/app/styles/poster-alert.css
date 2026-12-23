@@ -1,0 +1,37 @@
+.t-pro,
+.t-alert,
+.t-time {
+  min-height: calc(146 * var(--unit));
+}
+.t-alert .bar,
+.t-delivery .bar {
+  background: #c30c07;
+}
+.t-alert .content > .picture,
+.t-job .content > .picture,
+.t-time .content > .picture,
+.t-course .content > .picture {
+  width: 31%;
+  height: calc(34 * var(--unit));
+}
+.t-alert .copy,
+.t-job .copy,
+.t-time .copy {
+  display: block;
+  clear: both;
+  padding-top: 6px;
+}
+.t-alert .credit,
+.t-delivery .credit {
+  background: #a80808;
+  color: yellow;
+  padding: 8px;
+  text-align: center;
+}
+
+.t-time .headline,
+.t-alert .headline,
+.t-job .headline {
+  font-size: clamp(18px, 7cqw, 26px);
+  max-width: 90%;
+}
