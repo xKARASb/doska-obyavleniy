@@ -33,9 +33,11 @@
     min-height: 44px;
     padding: 8px 4px;
   }
+  .panel > .bar .btn,
   .panel:has(.detail) > .bar .btn {
     width: 44px;
     height: 44px;
+    min-width: 44px;
     min-height: 44px;
   }
   .panel:has(> .pad > .search:only-child) {
