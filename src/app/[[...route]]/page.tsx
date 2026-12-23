@@ -237,12 +237,14 @@ export default async function Page(props: Props) {
     if (path === "/profile")
       return shell(
         <Panel title="Личная папка">
-          <div className="stack">
+          <div className="stack cabinet">
             <ProfileMenu />
             {avatar && <img className="avatar" alt="Аватар" src={avatar} />}
             <h2>{u.name}</h2>
-            {u.email}
-            <a href="/create">Создать объявление</a>
+            <p className="cabinet-mail">{u.email}</p>
+            <a className="btn" href="/create">
+              Создать объявление
+            </a>
             <Action op="logout" label="Выйти" />
           </div>
         </Panel>,
@@ -264,12 +266,15 @@ export default async function Page(props: Props) {
     );
     return shell(
       <Panel title={drafts ? "Черновики" : "Мои объявления"} wide>
-        <div className="stack">
+        <div className="stack cabinet">
           <ProfileMenu />
           {!drafts && <Search personal action={path} s={s} cats={cats} />}
           {!list.length && (
             <p>
-              Пока пусто. <a href="/create">Создать объявление</a>
+              Пока пусто.{" "}
+              <a className="btn" href="/create">
+                Создать объявление
+              </a>
             </p>
           )}
           {list.slice(0, 12).map((a) => (

@@ -94,11 +94,29 @@ export function Auth({ mode }: { mode: string }) {
     ? (mode as keyof typeof options)
     : "login";
   return (
-    <div className="stack">
-      <div className="line">
-        <a href="/auth">Вход</a>
-        <a href="/auth?mode=register">Регистрация</a>
-        <a href="/auth?mode=forgot">Забыли пароль?</a>
+    <div className="stack auth">
+      <div className="auth-nav" role="navigation" aria-label="Доступ к доске">
+        <a
+          className="btn"
+          href="/auth"
+          aria-current={op === "login" ? "page" : undefined}
+        >
+          Вход
+        </a>
+        <a
+          className="btn"
+          href="/auth?mode=register"
+          aria-current={op === "register" ? "page" : undefined}
+        >
+          Регистрация
+        </a>
+        <a
+          className="btn"
+          href="/auth?mode=forgot"
+          aria-current={op === "forgot" ? "page" : undefined}
+        >
+          Забыли пароль?
+        </a>
       </div>
       <Action op={op} label={options[op]} primary>
         {op === "register" && (
@@ -208,7 +226,7 @@ export function Settings({ u, src }: { u: User; src?: string }) {
   const [avatar, set] = useState(u.avatar),
     [path, show] = useState(src);
   return (
-    <div className="stack">
+    <div className="stack cabinet">
       {path && (
         <div>
           <img className="avatar" alt="Аватар" src={path} />
