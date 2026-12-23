@@ -109,3 +109,43 @@
 .restore {
   align-self: start;
 }
+
+/* Desktop strip: A4 density, canvas capped so 1440 matches the PDF. */
+@media (min-width: 981px) {
+  :root {
+    --unit: clamp(1.65px, 0.168vw, 2.419px);
+  }
+  .shell {
+    max-width: 1440px;
+  }
+  .mast {
+    min-height: calc(58 * var(--unit));
+    padding: 2px 0;
+  }
+  .mast img {
+    max-height: calc(44 * var(--unit));
+  }
+  .wall {
+    gap: calc(8 * var(--unit));
+  }
+  .row {
+    gap: calc(8 * var(--unit));
+  }
+  .ad {
+    min-height: calc(120.5 * var(--unit));
+    padding: calc(2.5 * var(--unit));
+  }
+  .ad .bar {
+    min-height: calc(14 * var(--unit));
+  }
+  .wall .ad.t-pro,
+  .wall .ad.t-alert,
+  .wall .ad.t-time {
+    min-height: calc(143 * var(--unit));
+  }
+  .wall .poster {
+    gap: 4px;
+    margin-top: 2px;
+    padding: calc(3 * var(--unit)) calc(4 * var(--unit));
+  }
+}
