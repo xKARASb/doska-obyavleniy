@@ -38,4 +38,40 @@
     height: 44px;
     min-height: 44px;
   }
+  .panel:has(> .pad > .search:only-child) {
+    margin: 8px auto;
+  }
+  .panel:has(> .pad > .search:only-child) > .bar {
+    min-height: 44px;
+    font-size: 14px;
+    align-items: center;
+  }
+  .panel:has(> .pad > .search:only-child) > .bar .btn {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .panel:has(> .pad > .search:only-child) .pad {
+    padding: 8px;
+  }
+  .search {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: end;
+  }
+  .search > label {
+    flex: none;
+    font-size: 13px;
+  }
+  .search input:not([type="checkbox"], [type="range"]),
+  .search select,
+  .search button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .search button {
+    justify-self: start;
+    padding: 8px 16px;
+  }
 }

@@ -137,6 +137,58 @@ button.primary {
   height: 90px;
   object-fit: cover;
 }
+.panel:has(> .pad > .search:only-child) {
+  padding: calc(3 * var(--unit));
+  margin: calc(10 * var(--unit)) auto calc(8 * var(--unit));
+}
+.panel:has(> .pad > .search:only-child) > .bar {
+  background: var(--blue);
+  font-size: max(12px, calc(6.4 * var(--unit)));
+  min-height: calc(15 * var(--unit));
+  padding: 2px 4px 2px 7px;
+}
+.panel:has(> .pad > .search:only-child) > .bar h1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel:has(> .pad > .search:only-child) > .bar .btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: var(--out);
+  background: silver;
+  color: #111;
+  width: max(21px, calc(11 * var(--unit)));
+  height: max(21px, calc(11 * var(--unit)));
+  min-height: 0;
+  padding: 0;
+  font: bold 17px/1 Arial;
+}
+.panel:has(> .pad > .search:only-child) .pad {
+  padding: clamp(6px, 1.1vw, 10px);
+}
+.search {
+  align-items: flex-end;
+  gap: 6px 8px;
+}
+.search > label {
+  flex: 1 1 132px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.search input:not([type="checkbox"], [type="range"]),
+.search select {
+  margin-top: 3px;
+  padding: 4px 6px;
+  min-height: 28px;
+  font-size: 14px;
+}
+.search button {
+  min-height: 28px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
 
 @media (min-width: 741px) {
   .panel .ad {
