@@ -172,9 +172,9 @@ export function Wall({ items, home = false }: { items: Ad[]; home?: boolean }) {
                   <br />
                   ДАЖЕ КОТАМИ
                   <br />И ФВТ!!!
-                  <img alt="" src="/art/f3.webp" />
                 </span>
                 <img src="/art/f8.webp" alt="Удивлённый кот" />
+                <span className="url">WWW.STUDSPACE.PNZGU.RU/NEWS</span>
               </a>
             )}
           </div>
