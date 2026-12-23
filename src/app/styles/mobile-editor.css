@@ -18,6 +18,7 @@
   }
   .editor {
     display: block;
+    padding-bottom: 120px;
   }
   .editor > * {
     margin-top: 12px;
@@ -33,11 +34,76 @@
   .editor[data-tab="2"] > :not(:last-child) {
     display: none;
   }
-}
-
-@media (max-width: 740px) {
-  .editor .line.mobile {
+  .editor-tabs {
     position: sticky;
     top: 0;
+    z-index: 3;
+    background: var(--silver);
+    padding: 6px 0;
+  }
+  .editor-tabs button,
+  .editor button,
+  .editor select,
+  .editor input:not([type="checkbox"], [type="range"]),
+  .editor-actions button,
+  .stage .line button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .editor-actions label {
+    min-height: 44px;
+    padding: 6px 0;
+  }
+  .editor-actions input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    flex: none;
+  }
+  .preview-frame {
+    max-width: none !important;
+    width: 100%;
+  }
+  .stage .ad {
+    width: 100%;
+  }
+  .catalog {
+    grid-template-columns: repeat(3, minmax(72px, 1fr));
+    max-height: none;
+  }
+  .catalog button {
+    min-width: 72px;
+    min-height: 72px;
+    padding: 6px 4px;
+  }
+  .catalog img {
+    height: 72px;
+  }
+  .editor-draft-full {
+    display: none;
+  }
+  .editor-draft-short {
+    display: inline;
+  }
+  .editor-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    background: var(--silver);
+    box-shadow: var(--out);
+    margin: 12px -6px 0;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .editor-actions .line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .editor-actions .line button {
+    flex: 1 1 0;
+    min-height: 44px;
+  }
+  .editor-actions [role="status"] {
+    flex: 1 1 100%;
+    font-size: 13px;
   }
 }
