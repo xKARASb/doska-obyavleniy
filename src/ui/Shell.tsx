@@ -23,12 +23,18 @@ export function Panel({
     </section>
   );
 }
+const chromeHost = "studspace.pnzgu.ru";
+const chromeBase = "/news";
+const chromeTitle = chromeHost + " — Microsoft Internet Explorer";
+const menuSlugs = ["market", "lost", "job", "warranty", "master", "news"];
+function chromeAddress(home: boolean, path: string) {
+  return "http://" + chromeHost + chromeBase + (home ? "/2026.html" : path);
+}
 export function Shell({
   u,
   cats,
   children,
   home,
-  count,
   path,
 }: {
   u?: User;
@@ -45,15 +51,17 @@ export function Shell({
       </a>
       <header>
         <div className="bar">
-          <a href="/">[IE] fvt-doska.narod.ru — Microsoft Internet Explorer</a>
+          <a href="/" title={chromeTitle}>
+            {chromeTitle}
+          </a>
           <a href="#bottom" className="btn" aria-label="Вниз">
             _
           </a>
           <a href="/" className="btn" aria-label="На главную">
             □
           </a>
-          <a href="/about" className="btn" aria-label="О проекте">
-            ?
+          <a href="/" className="btn" aria-label="Закрыть">
+            ×
           </a>
         </div>
         <nav>
@@ -75,17 +83,20 @@ export function Shell({
             </div>
           </details>
           <a href="/">Объявления</a>
-          {cats
-            .filter((c) =>
-              ["market", "lost", "job", "warranty", "master", "news"].includes(
-                c.slug,
-              ),
-            )
-            .map((c) => (
-              <a className="desktop" key={c.slug} href={"/category/" + c.slug}>
-                {c.name}
-              </a>
-            ))}
+          {menuSlugs.map((slug) => {
+            const c = cats.find((item) => item.slug === slug);
+            return (
+              c && (
+                <a
+                  className="desktop"
+                  key={c.slug}
+                  href={"/category/" + c.slug}
+                >
+                  {c.name}
+                </a>
+              )
+            );
+          })}
           <a className="push" href="/search">
             Поиск
           </a>
@@ -102,14 +113,7 @@ export function Shell({
             name="q"
             maxLength={100}
             aria-label="Быстрый поиск"
-            placeholder={
-              "http://fvt-doska.narod.ru" +
-              (home
-                ? "/classifieds_2000.htm   ·   На странице " +
-                  count +
-                  " объявл. ФВТ"
-                : path)
-            }
+            placeholder={chromeAddress(home, path)}
           />
           <a className="btn down" href="/search" aria-label="Открыть фильтры">
             ▼
@@ -133,7 +137,7 @@ export function Shell({
             <strong>
               ХИТ
               <br />
-              2006!!!
+              2026!!!
             </strong>
           </div>
         )}

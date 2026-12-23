@@ -21,6 +21,9 @@
   text-decoration: none;
   margin: 0;
   font: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .bar .btn,
 .bar b {
