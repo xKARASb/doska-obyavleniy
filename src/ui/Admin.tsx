@@ -54,38 +54,58 @@ export async function Admin(
       <>
         {!list.length && "Источников нет"}
         {!!list.length && (
-          <div className="scroll">
-            <table className="grid">
-              <thead>
-                <tr>
-                  <th>Тип</th>
-                  <th>Внешний id</th>
-                  <th>Название</th>
-                  <th>Вкл.</th>
-                  <th>Курсор</th>
-                  <th>Ошибка</th>
-                  <th>Постов</th>
-                  <th>Обновлено</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((row) => (
-                  <tr key={row.id}>
-                    <td>{row.kind}</td>
-                    <td>{row.external_id}</td>
-                    <td>{row.title}</td>
-                    <td>{row.enabled ? "да" : "нет"}</td>
-                    <td>{row.cursor || "—"}</td>
-                    <td className={row.last_error ? "error" : undefined}>
-                      {row.last_error || "—"}
-                    </td>
-                    <td>{row.ingested}</td>
-                    <td>{row.updated.toLocaleString("ru-RU")}</td>
+          <>
+            <div className="scroll admin-sources-table">
+              <table className="grid">
+                <thead>
+                  <tr>
+                    <th>Тип</th>
+                    <th>Внешний id</th>
+                    <th>Название</th>
+                    <th>Вкл.</th>
+                    <th>Курсор</th>
+                    <th>Ошибка</th>
+                    <th>Постов</th>
+                    <th>Обновлено</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {list.map((row) => (
+                    <tr key={row.id}>
+                      <td>{row.kind}</td>
+                      <td>{row.external_id}</td>
+                      <td>{row.title}</td>
+                      <td>{row.enabled ? "да" : "нет"}</td>
+                      <td>{row.cursor || "—"}</td>
+                      <td className={row.last_error ? "error" : undefined}>
+                        {row.last_error || "—"}
+                      </td>
+                      <td>{row.ingested}</td>
+                      <td>{row.updated.toLocaleString("ru-RU")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="admin-source-cards">
+              {list.map((row) => (
+                <article className="record admin-source-card" key={row.id}>
+                  <p>
+                    <b>Тип</b> {row.kind === "vk" ? "VK" : "TG"}
+                  </p>
+                  <p>
+                    <b>Название</b> {row.title || row.external_id}
+                  </p>
+                  <p className={row.last_error ? "error" : undefined}>
+                    <b>Ошибка</b> {row.last_error || "—"}
+                  </p>
+                  <p>
+                    <b>Курсор</b> {row.cursor || "—"}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </>
         )}
       </>,
     );
@@ -318,7 +338,7 @@ export async function Admin(
               </label>
             ))}
           </div>
-          <div className="line">
+          <div className="line admin-templates">
             {templates.map((t) => (
               <label key={t.slug}>
                 <input

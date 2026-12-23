@@ -28,3 +28,6 @@
 .admin-tabs {
   max-width: 100%;
 }
+.admin-source-cards {
+  display: none;
+}
