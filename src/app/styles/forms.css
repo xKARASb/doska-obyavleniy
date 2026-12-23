@@ -82,11 +82,55 @@ button.primary {
   gap: 6px;
   flex-wrap: wrap;
 }
+.gallery a {
+  flex: none;
+}
 .gallery img {
   width: 125px;
   height: 110px;
   object-fit: contain;
   background: white;
+}
+.panel:has(.detail) {
+  padding: calc(3 * var(--unit));
+  max-width: 760px;
+}
+.panel:has(.detail) > .bar {
+  background: var(--blue);
+  font-size: max(12px, calc(6.4 * var(--unit)));
+  min-height: calc(15 * var(--unit));
+  padding: 2px 4px 2px 7px;
+}
+.panel:has(.detail) > .bar h1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel:has(.detail) > .bar .btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: var(--out);
+  background: silver;
+  color: #111;
+  width: max(21px, calc(11 * var(--unit)));
+  height: max(21px, calc(11 * var(--unit)));
+  min-height: 0;
+  padding: 0;
+  font: bold 17px/1 Arial;
+}
+.panel:has(.detail) .pad {
+  padding: clamp(8px, 1.4vw, 14px);
+}
+.detail {
+  gap: 10px;
+}
+.detail .ad {
+  width: 100%;
+  min-height: 0;
+}
+.detail .ad.size-tall {
+  min-height: 0;
 }
 .avatar {
   width: 90px;
@@ -97,5 +141,10 @@ button.primary {
 @media (min-width: 741px) {
   .panel .ad {
     min-height: 220px;
+  }
+  .detail .ad {
+    max-width: 560px;
+    margin-inline: auto;
+    min-height: 168px;
   }
 }
