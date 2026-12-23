@@ -59,8 +59,16 @@ export function Poster({ a, preview = false }: { a: Ad; preview?: boolean }) {
           <>
             <span className="lothead">
               {photo}
-              {headline}
-              <span>{d.accent || price || credit}</span>
+              <span className="lotcopy">
+                {headline}
+                <span className="lotby">
+                  {credit}
+                  {price ? " · " + price : ""}
+                </span>
+                {d.accent ? (
+                  <span className="lotaccent">{d.accent}</span>
+                ) : null}
+              </span>
             </span>
             <span className="lots">
               {(lines.length > 1 ? lines : a.description.split(". "))
