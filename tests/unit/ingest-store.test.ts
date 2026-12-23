@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
-import { fileName } from "../../src/model";
+import { fileName, templates, type Theme } from "../../src/model";
 import {
   clipIngestFields,
   ensureSource,
@@ -38,6 +38,14 @@ type _NormalizedFitsStore = NormalizedPost extends IngestPostInput
 const _normalizedFitsStore: _NormalizedFitsStore = true;
 void _normalizedFitsStore;
 
+type _TemplateIsTheme = NormalizedPost["template"] extends Theme
+  ? Theme extends NormalizedPost["template"]
+    ? true
+    : never
+  : never;
+const _templateIsTheme: _TemplateIsTheme = true;
+void _templateIsTheme;
+
 describe("clipIngestFields", () => {
   it("обрезает title, description и tags по лимитам объявления", () => {
     const clipped = clipIngestFields(
@@ -63,6 +71,25 @@ describe("clipIngestFields", () => {
       clipIngestFields(sample({ filename: "NEWS_FVT.EXE" })).filename,
     ).toBe("NEWS_FVT.EXE");
   });
+  it("принимает любой ключ templates и отбрасывает неизвестный", () => {
+    for (const template of Object.keys(templates) as Theme[]) {
+      expect(clipIngestFields(sample({ template })).template).toBe(template);
+    }
+    expect(clipIngestFields(sample({ template: "html" })).template).toBe("txt");
+  });
+  it("пропускает цену и обрезает accent до лимита оформления", () => {
+    const clipped = clipIngestFields(
+      sample({
+        price: 1500.5,
+        accent: "  И это далеко не всё, ещё длиннее лимита  ",
+      }),
+    );
+    expect(clipped.price).toBe(1500.5);
+    expect(clipped.design.accent).toHaveLength(28);
+    expect(clipIngestFields(sample({ price: null })).price).toBeNull();
+    expect(clipIngestFields(sample()).price).toBeNull();
+    expect(clipIngestFields(sample()).design.accent).toBe("");
+  });
 });
 
 describe.skipIf(!url)("ingest store", () => {
@@ -75,7 +102,7 @@ describe.skipIf(!url)("ingest store", () => {
     await c.connect();
     await ensureIngestAuthor(c);
     await c.query(
-      "insert into templates(slug,name) values('txt','Блокнот'),('photo','Фотография') on conflict do nothing",
+      "insert into templates(slug,name) values('txt','Блокнот'),('photo','Фотография'),('lots','Четыре лота') on conflict do nothing",
     );
     await c.query(
       "insert into categories(slug,name) values('other','Разное') on conflict do nothing",
@@ -171,7 +198,7 @@ describe.skipIf(!url)("ingest store", () => {
       createdPosts.push(first.announcementId!);
       const ad = (
         await c.query(
-          "select status, category, title, description, tags, filename, template, source_url, contact, author from announcements where id=$1",
+          "select status, category, title, description, tags, filename, template, source_url, contact, author, price, design_config from announcements where id=$1",
           [first.announcementId],
         )
       ).rows[0];
@@ -185,6 +212,8 @@ describe.skipIf(!url)("ingest store", () => {
       expect(ad.source_url).toBe(post.sourceUrl);
       expect(ad.contact).toBe(post.sourceUrl);
       expect(ad.author).toBe(INGEST_AUTHOR_ID);
+      expect(ad.price).toBeNull();
+      expect(ad.design_config.accent).toBe("");
       const pics = (
         await c.query(
           "select asset, position from images where post=$1 order by position",
@@ -262,6 +291,37 @@ describe.skipIf(!url)("ingest store", () => {
       )
     ).rows[0];
     expect(ingested.raw.externalId).toBe("news-1");
+  });
+
+  it("пишет price и design_config.accent, если они заданы", async () => {
+    const src = await source();
+    const created = await storeIngestedPost(c, {
+      sourceId: src.id,
+      authorId: INGEST_AUTHOR_ID,
+      post: sample({
+        externalId: "price-accent-1",
+        template: "lots",
+        price: 2500,
+        accent: "Четыре лота",
+        lines: ["Стол — дуб", "Стул — бук"],
+      }),
+    });
+    createdPosts.push(created.announcementId!);
+    const ad = (
+      await c.query(
+        "select template, price, design_config, description from announcements where id=$1",
+        [created.announcementId],
+      )
+    ).rows[0];
+    expect(ad.template).toBe("lots");
+    expect(Number(ad.price)).toBe(2500);
+    expect(ad.design_config).toMatchObject({
+      palette: "auto",
+      size: "auto",
+      position: "auto",
+      accent: "Четыре лота",
+    });
+    expect(ad.description).toBe("Текст поста");
   });
 
   it("падает на other, если категории news нет", async () => {

@@ -37,12 +37,27 @@ export type StoreIngestedResult = {
 };
 
 const filenameOk = /^[А-Яа-яЁёa-zA-Z0-9+.!_ ()—-]{0,56}$/;
+const accentMax = 28;
 const defaultDesign = {
   palette: "auto",
   size: "auto",
   position: "auto",
   accent: "",
 };
+
+function ingestPrice(price: IngestPostInput["price"]): number | null {
+  if (price == null) return null;
+  if (typeof price !== "number" || !Number.isFinite(price) || price < 0)
+    return null;
+  return Math.round(price * 100) / 100;
+}
+
+function ingestDesign(accent: IngestPostInput["accent"]) {
+  return {
+    ...defaultDesign,
+    accent: (accent ?? "").trim().slice(0, accentMax),
+  };
+}
 
 export function clipIngestFields(post: IngestPostInput) {
   const title = post.title.trim().slice(0, 100);
@@ -54,7 +69,9 @@ export function clipIngestFields(post: IngestPostInput) {
   const template = (
     post.template in templates ? post.template : "txt"
   ) as Theme;
-  return { title, description, tags, filename, template };
+  const price = ingestPrice(post.price);
+  const design = ingestDesign(post.accent);
+  return { title, description, tags, filename, template, price, design };
 }
 
 async function withTx<T>(db: Queryable, work: () => Promise<T>): Promise<T> {
@@ -206,7 +223,7 @@ export async function storeIngestedPost(
          id, author, category, title, filename, description, tags,
          price, currency, anonymous, contact, template, design_config,
          status, source_url, created)
-       values($1,$2,$3,$4,$5,$6,$7,null,'₽',false,$8,$9,$10,'pending_review',$11,$12)`,
+       values($1,$2,$3,$4,$5,$6,$7,$8,'₽',false,$9,$10,$11,'pending_review',$12,$13)`,
       [
         id,
         authorId,
@@ -215,9 +232,10 @@ export async function storeIngestedPost(
         fields.filename,
         fields.description,
         fields.tags,
+        fields.price,
         contact,
         fields.template,
-        defaultDesign,
+        fields.design,
         post.sourceUrl,
         created,
       ],
