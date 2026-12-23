@@ -458,4 +458,24 @@ select $1,id,$3,$4,$5,$6,email,$7,$8,$9,$10,'₽',false,$11,now()-$12::int*inter
           original,
         ]);
   }
+  const source = (
+    await q(
+      `insert into sources(kind,external_id,title) values('vk','seed-demo','Демо seed')
+       on conflict (kind,external_id) do update set title=excluded.title returning id`,
+      [],
+    )
+  ).rows[0];
+  for (const i of demos.keys()) {
+    if (
+      (["draft", "pending_review", "rejected"][i - 33] || "published") !==
+      "published"
+    )
+      continue;
+    const id = "20060000-0000-4000-8000-" + String(i + 1).padStart(12, "0");
+    await q(
+      `insert into ingested(source_id,external_post_id,announcement_id)
+       select $1,$2,id from announcements where id=$3 on conflict do nothing`,
+      [source.id, "seed-" + (i + 1), id],
+    );
+  }
 }

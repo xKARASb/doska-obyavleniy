@@ -129,7 +129,7 @@ for (const mobile of [false, true])
         .getByText("Одобрить")
         .click();
       await expect(other.locator("main")).not.toContainText(title);
-      await p.goto("/");
+      await p.goto("/search?q=" + encodeURIComponent(title));
       await expect(p.locator('a.ad[href="' + post + '"]')).toBeVisible();
       const guest = await browser.newPage({
         baseURL: "http://127.0.0.1:3000",
