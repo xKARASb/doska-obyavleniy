@@ -1,37 +1,42 @@
-.t-pro,
-.t-alert,
-.t-time {
+.ad.t-alert {
   min-height: calc(146 * var(--unit));
 }
-.t-alert .bar,
-.t-delivery .bar {
-  background: #c30c07;
+.ad.t-alert .bar {
+  background: #db0f0a;
 }
-.t-alert .content > .picture,
-.t-job .content > .picture,
-.t-time .content > .picture,
-.t-course .content > .picture {
-  width: 31%;
-  height: calc(34 * var(--unit));
+.ad.t-alert .poster {
+  --bg: #05050a;
+  --fg: #fff;
+  --title: #ffe410;
+  --shadow: #db0f0a;
+  padding: calc(3.2 * var(--unit)) calc(4 * var(--unit));
+  gap: 4px;
 }
-.t-alert .copy,
-.t-job .copy,
-.t-time .copy {
+.ad.t-alert .content > .picture {
+  float: left;
+  width: min(11%, 40px);
+  height: auto;
+  aspect-ratio: 1;
+  min-width: 28px;
+  min-height: 28px;
+  margin: 1px 7px 3px 0;
+  background: #05050a;
+}
+.ad.t-alert .headline {
+  font-size: clamp(16px, 6.4cqw, 23px);
+  max-width: none;
+  margin-bottom: 0.18em;
+  line-height: 1.05;
+}
+.ad.t-alert .copy {
   display: block;
   clear: both;
-  padding-top: 6px;
+  padding-top: 7px;
+  line-height: 1.28;
 }
-.t-alert .credit,
-.t-delivery .credit {
-  background: #a80808;
-  color: yellow;
-  padding: 8px;
+.ad.t-alert .credit {
+  background: #b50d09;
+  color: #ffe410;
+  padding: 7px 6px;
   text-align: center;
-}
-
-.t-time .headline,
-.t-alert .headline,
-.t-job .headline {
-  font-size: clamp(18px, 7cqw, 26px);
-  max-width: 90%;
 }
