@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   INGEST_USAGE,
+  ingestClassifyProviderLabel,
   ingestImageProviderLabel,
   parseIngestArgs,
 } from "../../scripts/ingest";
+import { createClassifyProvider } from "../../src/server/ingest/classify/provider";
 
 describe("parseIngestArgs", () => {
   it("читает команду vk без флагов", () => {
@@ -11,6 +13,7 @@ describe("parseIngestArgs", () => {
       command: "vk",
       dryRun: false,
       noImages: false,
+      noClassify: false,
     });
   });
   it("читает tg и all с флагами", () => {
@@ -20,6 +23,7 @@ describe("parseIngestArgs", () => {
       command: "tg",
       dryRun: true,
       noImages: false,
+      noClassify: false,
       limit: 5,
       only: "@news",
     });
@@ -27,6 +31,7 @@ describe("parseIngestArgs", () => {
       command: "all",
       dryRun: false,
       noImages: false,
+      noClassify: false,
       limit: 3,
       only: "club1",
     });
@@ -34,12 +39,20 @@ describe("parseIngestArgs", () => {
       command: "vk",
       dryRun: false,
       noImages: false,
+      noClassify: false,
       only: "-1",
     });
     expect(parseIngestArgs(["vk", "--no-images"])).toEqual({
       command: "vk",
       dryRun: false,
       noImages: true,
+      noClassify: false,
+    });
+    expect(parseIngestArgs(["vk", "--no-classify"])).toEqual({
+      command: "vk",
+      dryRun: false,
+      noImages: false,
+      noClassify: true,
     });
   });
   it("принимает флаги в любом порядке", () => {
@@ -49,6 +62,7 @@ describe("parseIngestArgs", () => {
       command: "vk",
       dryRun: true,
       noImages: false,
+      noClassify: false,
       limit: 1,
       only: "123",
     });
@@ -88,6 +102,9 @@ describe("parseIngestArgs", () => {
     expect(() => parseIngestArgs(["vk", "--no-images", "--no-images"])).toThrow(
       /Duplicate flag: --no-images/,
     );
+    expect(() =>
+      parseIngestArgs(["vk", "--no-classify", "--no-classify"]),
+    ).toThrow(/Duplicate flag: --no-classify/);
     expect(() => parseIngestArgs(["all", "extra"])).toThrow(
       /Unexpected argument: extra/,
     );
@@ -104,5 +121,17 @@ describe("ingestImageProviderLabel", () => {
     ).toBe("openai");
     expect(ingestImageProviderLabel(null, false)).toBe("library only");
     expect(ingestImageProviderLabel(null, true)).toBe("off");
+  });
+});
+
+describe("ingestClassifyProviderLabel", () => {
+  it("печатает имя провайдера, none или off", () => {
+    expect(
+      ingestClassifyProviderLabel(
+        createClassifyProvider({ provider: "fake" }),
+        false,
+      ),
+    ).toBe("fake");
+    expect(ingestClassifyProviderLabel(null, true)).toBe("off");
   });
 });
