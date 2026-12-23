@@ -8,6 +8,18 @@
     -11px 11px #eee,
     -14px 14px #111;
 }
+/* Higher specificity so later shared stack rules cannot shorten the course sheets. */
+.ad.t-course {
+  box-shadow:
+    var(--out),
+    -6px 6px #fff,
+    -11px 11px #c4c4c4,
+    -16px 16px #fff,
+    -21px 21px #9a9a9a,
+    -25px 25px #f3f3f3,
+    -28px 28px #6a6a6a,
+    -30px 30px #1a1a1a;
+}
 .t-alert .content > .picture,
 .t-job .content > .picture,
 .t-time .content > .picture,
@@ -43,5 +55,15 @@
 @media (min-width: 981px) {
   .t-course .second {
     height: calc(98 * var(--unit));
+  }
+}
+
+@media (max-width: 740px) {
+  .ad.t-course {
+    box-shadow:
+      var(--out),
+      -4px 4px #fff,
+      -7px 7px #b0b0b0,
+      -9px 9px #eee;
   }
 }

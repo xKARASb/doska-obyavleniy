@@ -8,17 +8,45 @@
   --shadow: black;
 }
 .lothead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   color: #fff;
   font-family: var(--mono);
 }
+.lotcopy {
+  min-width: 0;
+  flex: 1;
+}
 .lothead .headline {
   font-size: max(20px, 3.8cqw);
+  margin-bottom: 0.1em;
 }
 .lothead .picture {
-  float: left;
-  width: 12%;
-  height: calc(31 * var(--unit));
-  margin-right: 8px;
+  float: none;
+  flex: none;
+  width: calc(42 * var(--unit));
+  height: calc(42 * var(--unit));
+  min-width: 64px;
+  min-height: 64px;
+  margin: 0;
+  background: #2a080a;
+  border: 2px solid #d4b03a;
+  box-sizing: border-box;
+}
+.lothead .picture img {
+  object-fit: cover !important;
+}
+.lotby {
+  display: block;
+  color: #fff;
+  font: 700 max(12px, calc(5.5 * var(--unit))) / 1.25 var(--mono);
+}
+.lotaccent {
+  display: block;
+  color: #ff8b7c;
+  font: 700 max(12px, calc(5.6 * var(--unit))) / 1.25 var(--mono);
+  margin-top: 2px;
 }
 .lots {
   display: grid;
@@ -35,9 +63,15 @@
 }
 .lots > span:first-child {
   color: #8f8;
+  border-color: #3dcc6a;
 }
 .lots > span:nth-child(2) {
   background: navy;
+  border-color: #6aa8ff;
+}
+.lots > span:nth-child(3) {
+  color: #fcc;
+  border-color: #e24b4b;
 }
 .lots b {
   display: block;
@@ -45,4 +79,24 @@
   font-family: var(--mono);
   text-transform: uppercase;
   margin-bottom: 4px;
+}
+.t-lots .poster.pos-right .lothead {
+  flex-direction: row-reverse;
+}
+.t-lots .poster.pos-top .lothead {
+  flex-direction: column;
+}
+.t-lots .poster.pos-top .lothead .picture {
+  width: min(42%, 180px);
+  height: calc(52 * var(--unit));
+  min-height: 96px;
+}
+
+@media (max-width: 740px) {
+  .lothead .picture {
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    min-height: 72px;
+  }
 }
