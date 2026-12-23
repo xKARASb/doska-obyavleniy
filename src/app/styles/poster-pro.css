@@ -13,10 +13,23 @@
     -11px 11px #eee,
     -14px 14px #111;
 }
+/* Higher specificity so later shared stack rules cannot shorten the pro sheets. */
+.ad.t-pro {
+  box-shadow:
+    var(--out),
+    -6px 6px #fff,
+    -11px 11px #c4c4c4,
+    -16px 16px #fff,
+    -21px 21px #9a9a9a,
+    -25px 25px #f3f3f3,
+    -28px 28px #6a6a6a,
+    -30px 30px #1a1a1a;
+}
 .t-pro .poster {
   --bg: #0a147a;
   --title: white;
   --shadow: transparent;
+  position: relative;
 }
 .probody {
   display: flex;
@@ -27,6 +40,21 @@
   width: 30%;
   flex: none;
   height: calc(90 * var(--unit));
+}
+.t-pro .probody {
+  position: relative;
+  align-items: stretch;
+  gap: 12px;
+}
+.t-pro .probody > .picture {
+  position: relative;
+  width: 32%;
+  height: calc(92 * var(--unit));
+  min-height: 176px;
+  overflow: visible;
+  border: 3px solid #ffe410;
+  background: #0a147a;
+  box-sizing: border-box;
 }
 .probody > span:last-child {
   display: flex;
@@ -45,6 +73,29 @@
 .probody > span > span + span {
   color: yellow;
 }
+.t-pro .stickers {
+  position: absolute;
+  left: calc(5 * var(--unit));
+  bottom: calc(9px + 1.55em + 42px);
+  z-index: 2;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-end;
+  gap: 4px;
+  width: auto;
+  margin: 0;
+  pointer-events: none;
+}
+.t-pro .stickers .picture {
+  width: 76px;
+  height: 76px;
+  overflow: visible;
+  flex: none;
+}
+.t-pro .poster.pos-right .stickers {
+  left: auto;
+  right: calc(5 * var(--unit));
+}
 
 .pos-top .probody {
   display: block;
@@ -55,9 +106,53 @@
   width: 100%;
   height: 130px;
 }
+.t-pro .poster.pos-top .probody > .picture {
+  width: min(48%, 230px);
+  height: calc(92 * var(--unit));
+  min-height: 176px;
+  margin: 0 auto 8px;
+}
+.t-pro .poster.pos-top .stickers {
+  left: 50%;
+  right: auto;
+  transform: translateX(calc(-50% - 36px));
+}
 
 @media (min-width: 981px) {
   .t-pro .probody > span:last-child {
     justify-content: space-around;
+  }
+}
+
+@container (max-width: 390px) {
+  .t-pro .probody {
+    display: block;
+  }
+  .t-pro .probody > .picture {
+    width: min(72%, 236px);
+    height: 236px;
+    min-height: 0;
+    margin: 0 auto 8px;
+  }
+  .t-pro .stickers {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 176px;
+    transform: translateX(calc(-50% - 78px));
+  }
+}
+
+@media (max-width: 740px) {
+  .ad.t-pro {
+    box-shadow:
+      var(--out),
+      -4px 4px #fff,
+      -7px 7px #b0b0b0,
+      -9px 9px #eee;
+  }
+  .t-pro .stickers .picture {
+    width: 64px;
+    height: 64px;
   }
 }
