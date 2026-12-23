@@ -80,6 +80,11 @@ export function Shell({
                   {name}
                 </a>
               ))}
+              {isStaff(u) && (
+                <a className="file-admin" href="/admin">
+                  Админ
+                </a>
+              )}
             </div>
           </details>
           <a href="/">Объявления</a>
