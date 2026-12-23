@@ -189,6 +189,16 @@ describe("resolveNewsImages", () => {
     expect(calls.some((c) => c.sql.includes("insert into assets"))).toBe(false);
   });
 
+  it("pro без тона всё равно кладёт смайл, если шаблон передан", async () => {
+    const { db } = mockDb({ sticker: "s15" });
+    const result = await resolveNewsImages(db, {
+      post: post({ template: "pro" }),
+      photoAssetIds: [],
+    });
+    expect(result.stickerId).toBe("s15");
+    expect(result.imageAssetIds).toContain("s15");
+  });
+
   it("ошибки библиотеки и наклейки деградируют без throw", async () => {
     const { db } = mockDb({ failLibrary: true, failSticker: true });
     const log = vi.fn();

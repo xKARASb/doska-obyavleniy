@@ -35,6 +35,24 @@ export type StickerId = keyof typeof STICKER_LABELS;
 export type StickerNews = {
   title: string;
   description: string;
+  /** Poster theme; used for fallbacks when the tone rules miss. */
+  template?: string | null;
+};
+
+/** Classifieds labels: never hang these on faculty news. */
+export const MARKET_STICKERS = ["s2", "s5", "s9", "s19"] as const;
+
+const MARKET = new Set<string>(MARKET_STICKERS);
+
+/**
+ * Templates that always wear a sticker. `pro` follows the PDF yellow smiley
+ * (`s15` `:)`); alert/time/job fall back to `s17` !!! or `s21` ФВТ.
+ */
+const TEMPLATE_FALLBACK: Record<string, readonly StickerId[]> = {
+  pro: ["s15", "s16"],
+  alert: ["s17", "s21"],
+  time: ["s21", "s17"],
+  job: ["s21", "s17"],
 };
 
 type ToneRule = {
@@ -169,17 +187,41 @@ export function matchStickerTone(news: StickerNews): StickerId | null {
   return null;
 }
 
-/** Rule match, then confirm the seed sticker is still an active library asset. */
-export async function pickSticker(
+function newsSafe(id: string | null | undefined): id is StickerId {
+  return Boolean(id && id in STICKER_LABELS && !MARKET.has(id));
+}
+
+async function activeSticker(
   db: Queryable,
-  news: StickerNews,
+  id: StickerId,
 ): Promise<string | null> {
-  const id = matchStickerTone(news);
-  if (!id) return null;
   const row = (
     await db.query("select id from assets where id=$1 and sticker and active", [
       id,
     ])
   ).rows[0];
   return row ? String(row.id) : null;
+}
+
+/**
+ * Rule match, then confirm the seed sticker is still an active library asset.
+ * Optional `template` (argument or `news.template`) fills alert/time/job/pro
+ * when the tone rules miss. Market stickers never leave this picker.
+ */
+export async function pickSticker(
+  db: Queryable,
+  news: StickerNews,
+  template?: string | null,
+): Promise<string | null> {
+  const theme = template ?? news.template;
+  const matched = matchStickerTone(news);
+  if (newsSafe(matched)) {
+    const id = await activeSticker(db, matched);
+    if (id) return id;
+  }
+  for (const fallback of TEMPLATE_FALLBACK[theme ?? ""] ?? []) {
+    const id = await activeSticker(db, fallback);
+    if (id) return id;
+  }
+  return null;
 }

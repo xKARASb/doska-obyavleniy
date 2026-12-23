@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Queryable } from "../../src/server/media";
 import {
+  MARKET_STICKERS,
   STICKER_LABELS,
   matchStickerTone,
   pickSticker,
@@ -12,13 +13,21 @@ const news = (title: string, description = ""): StickerNews => ({
   description,
 });
 
-function mockDb(found: string | null) {
+function mockDb(found: string | readonly string[] | null) {
+  const active = new Set(
+    found == null ? [] : typeof found === "string" ? [found] : found,
+  );
   const calls: { sql: string; params?: unknown[] }[] = [];
   const db: Queryable = {
     async query(sql: string, params?: unknown[]) {
       calls.push({ sql, params });
-      if (sql.includes("from assets") && found)
-        return { rows: [{ id: found }], rowCount: 1 };
+      const id = params?.[0];
+      if (
+        sql.includes("from assets") &&
+        typeof id === "string" &&
+        active.has(id)
+      )
+        return { rows: [{ id }], rowCount: 1 };
       return { rows: [], rowCount: 0 };
     },
   };
@@ -109,5 +118,82 @@ describe("pickSticker", () => {
     const { db, calls } = mockDb(null);
     await expect(pickSticker(db, news("Концерт"))).resolves.toBeNull();
     expect(calls[0]?.params).toEqual(["s1"]);
+  });
+  it("без шаблона нейтральный текст по-прежнему без наклейки", async () => {
+    const { db, calls } = mockDb(["s15", "s17", "s21"]);
+    await expect(pickSticker(db, news("Собрание кафедры"))).resolves.toBeNull();
+    expect(calls).toEqual([]);
+  });
+  it("alert/time/job без тона не оставляют пустую наклейку", async () => {
+    const alert = mockDb(["s17", "s21"]);
+    await expect(
+      pickSticker(alert.db, news("Собрание кафедры"), "alert"),
+    ).resolves.toBe("s17");
+    const time = mockDb(["s17", "s21"]);
+    await expect(
+      pickSticker(time.db, news("Собрание кафедры"), "time"),
+    ).resolves.toBe("s21");
+    const job = mockDb(["s17", "s21"]);
+    await expect(
+      pickSticker(job.db, news("Собрание кафедры"), "job"),
+    ).resolves.toBe("s21");
+  });
+  it("pro без тона ставит смайл s15", async () => {
+    const { db, calls } = mockDb(["s15", "s16"]);
+    await expect(
+      pickSticker(db, news("Собрание кафедры"), "pro"),
+    ).resolves.toBe("s15");
+    expect(calls[0]?.params).toEqual(["s15"]);
+  });
+  it("читает template из news, если третьего аргумента нет", async () => {
+    const { db } = mockDb("s15");
+    await expect(
+      pickSticker(db, { ...news("Собрание кафедры"), template: "pro" }),
+    ).resolves.toBe("s15");
+  });
+  it("тон важнее запасной наклейки шаблона", async () => {
+    const { db } = mockDb(["s0", "s17", "s21"]);
+    await expect(
+      pickSticker(db, news("Срочно: пересдача"), "alert"),
+    ).resolves.toBe("s0");
+  });
+  it("если тон выключен, alert берёт запасной s17", async () => {
+    const { db } = mockDb(["s17", "s21"]);
+    await expect(
+      pickSticker(db, news("Срочно: пересдача"), "alert"),
+    ).resolves.toBe("s17");
+  });
+  it("если s15 выключен, pro берёт s16", async () => {
+    const { db } = mockDb("s16");
+    await expect(
+      pickSticker(db, news("Собрание кафедры"), "pro"),
+    ).resolves.toBe("s16");
+  });
+  it("txt/photo/print без тона остаются без наклейки", async () => {
+    const { db, calls } = mockDb(["s15", "s17", "s21"]);
+    await expect(
+      pickSticker(db, news("Собрание кафедры"), "txt"),
+    ).resolves.toBeNull();
+    await expect(
+      pickSticker(db, news("Собрание кафедры"), "print"),
+    ).resolves.toBeNull();
+    expect(calls).toEqual([]);
+  });
+  it("не отдаёт барахолочные s2/s5/s9/s19", async () => {
+    expect(MARKET_STICKERS).toEqual(["s2", "s5", "s9", "s19"]);
+    const { db, calls } = mockDb(["s2", "s5", "s9", "s19", "s17"]);
+    await expect(
+      pickSticker(db, news("Отдам учебники даром")),
+    ).resolves.toBeNull();
+    await expect(pickSticker(db, news("SALE на мерч"), "alert")).resolves.toBe(
+      "s17",
+    );
+    expect(
+      calls.every(
+        (c) =>
+          typeof c.params?.[0] !== "string" ||
+          !(MARKET_STICKERS as readonly string[]).includes(c.params[0]),
+      ),
+    ).toBe(true);
   });
 });

@@ -18,6 +18,7 @@ export type NewsImagePost = {
   tags: string;
   sourceUrl: string;
   sourceTitle: string;
+  template?: string | null;
 };
 
 export type NewsCoverKind = "generated" | "library" | "none";
@@ -140,10 +141,14 @@ async function newsSticker(
   log: NewsImageLog,
 ): Promise<string | null> {
   try {
-    return await pickSticker(db, {
-      title: post.title,
-      description: post.description,
-    });
+    return await pickSticker(
+      db,
+      {
+        title: post.title,
+        description: post.description,
+      },
+      post.template,
+    );
   } catch (error) {
     log(`news sticker pick failed: ${post.sourceUrl}`, error);
     return null;

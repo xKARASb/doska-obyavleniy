@@ -45,7 +45,10 @@ export function countCover(
  */
 export async function resolveIngestImages(
   db: Queryable,
-  post: Pick<NormalizedPost, "title" | "description" | "tags" | "sourceUrl">,
+  post: Pick<
+    NormalizedPost,
+    "title" | "description" | "tags" | "sourceUrl" | "template"
+  >,
   {
     sourceTitle,
     photoAssetIds,
@@ -63,6 +66,7 @@ export async function resolveIngestImages(
       tags: post.tags,
       sourceUrl: post.sourceUrl,
       sourceTitle,
+      template: post.template,
     },
     photoAssetIds,
     provider,
