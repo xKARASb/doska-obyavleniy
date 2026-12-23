@@ -205,7 +205,7 @@ export function Editor({
   const options = Object.fromEntries(enabled.map((t) => [t, templates[t]]));
   return (
     <>
-      <div className="line mobile">
+      <div className="line mobile editor-tabs">
         {["Текст", "Вид", "Графика"].map((l, i) => (
           <button key={i} aria-pressed={tab === i} onClick={() => show(i)}>
             {l}
@@ -341,6 +341,7 @@ export function Editor({
             ))}
           </div>
           <div
+            className="preview-frame"
             style={{
               maxWidth: [width(a) * 2, 1200, 350][mode],
               margin: "auto",
@@ -497,7 +498,7 @@ export function Editor({
           </dialog>
         </div>
       </fieldset>
-      <div className="stack pad">
+      <div className="stack pad editor-actions">
         <label>
           <input
             type="checkbox"
@@ -513,7 +514,8 @@ export function Editor({
         <div className="line">
           {draft && (
             <button disabled={busy} onClick={() => save()}>
-              Сохранить черновик
+              <span className="editor-draft-full">Сохранить черновик</span>
+              <span className="editor-draft-short">Черновик</span>
             </button>
           )}
           <button

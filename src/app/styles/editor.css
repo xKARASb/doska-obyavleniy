@@ -57,6 +57,9 @@ dialog::backdrop {
 .mobile {
   display: none;
 }
+.editor-draft-short {
+  display: none;
+}
 
 .catalog:empty:after {
   content: "Файлов нет";
