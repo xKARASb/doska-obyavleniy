@@ -25,6 +25,7 @@
 | Template `photo` | `poster-photo.css` |
 | Template `dialog` | `poster-dialog.css` |
 | Panels, forms, detail, search, profile | `forms.css` |
+| Empty wall dialogs | `empty.css` |
 | Editor, catalog, dialog | `editor.css` |
 | Admin tables | `admin.css` |
 | Mobile shell (980 / 740) | `mobile-shell.css` |

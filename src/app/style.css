@@ -19,6 +19,7 @@
 @import "./styles/stamp.css";
 @import "./styles/poster-base.css";
 @import "./styles/forms.css";
+@import "./styles/empty.css";
 @import "./styles/admin.css";
 @import "./styles/editor.css";
 @import "./styles/mobile-shell.css";

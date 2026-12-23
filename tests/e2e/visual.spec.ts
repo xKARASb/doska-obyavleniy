@@ -71,7 +71,7 @@ test("Поиск и доступность", async ({ page }) => {
   await expect(page.locator(".ad").first()).toBeVisible();
   await page.goto("/search?q=совсемнетакоготекста");
   await expect(
-    page.getByText("Здесь пока нет объявлений.", { exact: false }),
+    page.getByText("Ничего не найдено", { exact: false }),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });

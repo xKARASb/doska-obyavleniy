@@ -145,13 +145,83 @@ export function Poster({ a, preview = false }: { a: Ad; preview?: boolean }) {
     </a>
   );
 }
-export function Wall({ items, home = false }: { items: Ad[]; home?: boolean }) {
+export type EmptyKind = "home" | "news" | "favorites" | "search" | "board";
+const emptyCopy: Record<
+  EmptyKind,
+  { file: string; title: string; text: string; href: string; ok: string }
+> = {
+  home: {
+    file: "NEWS.TXT",
+    title: "Новостей пока нет",
+    text: "Одобренные записи из VK и Telegram появятся на этой полосе.",
+    href: "/about",
+    ok: "ОК",
+  },
+  news: {
+    file: "NEWS.TXT",
+    title: "В «Новостях» пока пусто",
+    text: "Когда запись одобрят, она появится в этом разделе.",
+    href: "/",
+    ok: "ОК",
+  },
+  favorites: {
+    file: "FAVORITES.TXT",
+    title: "В избранном пока ничего нет",
+    text: "Откройте объявление и сохраните его в избранное.",
+    href: "/search",
+    ok: "ОК",
+  },
+  search: {
+    file: "SEARCH.TXT",
+    title: "Ничего не найдено",
+    text: "Попробуйте другой запрос или снимите фильтры.",
+    href: "/search",
+    ok: "Изменить поиск",
+  },
+  board: {
+    file: "BOARD.TXT",
+    title: "Здесь пока нет объявлений",
+    text: "В этом разделе пока пусто.",
+    href: "/search",
+    ok: "Изменить поиск",
+  },
+};
+function EmptyWall({ kind }: { kind: EmptyKind }) {
+  const c = emptyCopy[kind];
+  return (
+    <section className={"window empty empty-" + kind} role="status">
+      <div className="bar">
+        <span>{c.file}</span>
+        <a className="btn" href="/" aria-label="Закрыть">
+          ×
+        </a>
+      </div>
+      <div className="empty-body">
+        <b className="empty-icon" aria-hidden="true">
+          i
+        </b>
+        <div>
+          <strong>{c.title}</strong>
+          <p>{c.text}</p>
+        </div>
+        <a className="btn" href={c.href}>
+          {c.ok}
+        </a>
+      </div>
+    </section>
+  );
+}
+export function Wall({
+  items,
+  home = false,
+  kind,
+}: {
+  items: Ad[];
+  home?: boolean;
+  kind?: EmptyKind;
+}) {
   if (!items.length)
-    return (
-      <section className="window pad">
-        Здесь пока нет объявлений. <a href="/search">Изменить поиск</a>
-      </section>
-    );
+    return <EmptyWall kind={kind || (home ? "home" : "board")} />;
   const groups = rows(items);
   return (
     <div className="wall">

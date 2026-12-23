@@ -108,7 +108,7 @@ export default async function Page(props: Props) {
         const wall = homeWallPage(pool, page);
         return shell(
           <>
-            <Wall home={page === 1} items={wall.items} />
+            <Wall home={page === 1} items={wall.items} kind="home" />
             {paging(wall.hasMore)}
           </>,
           wall.items.length,
@@ -127,7 +127,21 @@ export default async function Page(props: Props) {
           >
             <Search s={s} cats={cats} action={favorites ? path : "/search"} />
           </Panel>
-          <Wall home={false} items={list.slice(0, limit)} />
+          <Wall
+            home={false}
+            items={list.slice(0, limit)}
+            kind={
+              favorites
+                ? s.q
+                  ? "search"
+                  : "favorites"
+                : path === "/search" || s.q
+                  ? "search"
+                  : category?.slug === "news"
+                    ? "news"
+                    : "board"
+            }
+          />
           {paging(list.length > limit)}
         </>,
         Math.min(limit, list.length),
