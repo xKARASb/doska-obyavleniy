@@ -57,7 +57,7 @@ export function AssetManager({ assets }: { assets: Asset[] }) {
         Найти файл
         <input value={q} onChange={(e) => set(e.target.value)} />
       </label>
-      <div className="catalog">
+      <div className="catalog admin-assets">
         {assets
           .filter((b) =>
             (b.title + b.tags + b.category)
@@ -65,10 +65,12 @@ export function AssetManager({ assets }: { assets: Asset[] }) {
               .includes(q.toLowerCase()),
           )
           .map((b) => (
-            <button key={b.id} onClick={() => pick(b)}>
+            <button key={b.id} title={b.title} onClick={() => pick(b)}>
               <img alt="" loading="lazy" src={b.path} />
-              {b.active ? "" : "[Выкл] "}
-              {b.title}
+              <span className="admin-asset-name">
+                {b.active ? "" : "[Выкл] "}
+                {b.title}
+              </span>
             </button>
           ))}
       </div>
