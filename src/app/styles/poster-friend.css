@@ -4,11 +4,11 @@
 }
 .t-friend .poster {
   --bg: var(--yellow);
-  --title: #003199;
-  --shadow: #fff;
+  --title: var(--sky);
+  --shadow: var(--blue);
   --fg: #111;
   display: grid;
-  grid-template-columns: 38% 1fr;
+  grid-template-columns: 36% 1fr;
   padding: 0;
   gap: 0;
 }
@@ -16,9 +16,9 @@
 .friendbody {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
   text-align: center;
-  padding: calc(5 * var(--unit));
+  padding: calc(3.6 * var(--unit)) calc(4 * var(--unit));
 }
 .score {
   background: #7a008f;
@@ -28,27 +28,42 @@
 }
 .score small {
   margin: 0;
+  font-size: max(11px, calc(5.1 * var(--unit)));
 }
 .score > b {
   font:
-    400 9cqw "Dela Gothic One",
+    400 9.4cqw "Dela Gothic One",
     Arial;
-  color: yellow;
+  color: var(--yellow);
   text-shadow: 0.08em 0.08em black;
 }
 .score .picture {
   height: 130px;
 }
+.friendbody {
+  background: var(--yellow);
+  justify-content: flex-start;
+}
 .friendbody .headline {
   font:
-    400 max(20px, 5cqw)/1.2 "Dela Gothic One",
+    400 max(20px, 5.3cqw)/1.12 "Dela Gothic One",
     Arial;
+  margin-bottom: 0.18em;
+  text-shadow: 0.07em 0.07em var(--blue);
 }
 .friendbody .copy {
   font:
-    700 max(14px, calc(6.6 * var(--unit))) "PT Serif",
+    700 max(14px, calc(6.15 * var(--unit)))/1.26 "PT Serif",
     serif;
   text-align: left;
+  color: #111;
+}
+.t-friend .fake {
+  width: 100%;
+  margin-top: auto;
+  color: #111;
+  background: #c0c0c0;
+  padding: 8px 6px;
 }
 
 .t-friend .pos-top {

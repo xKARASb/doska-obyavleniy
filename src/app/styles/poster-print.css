@@ -1,17 +1,43 @@
+.t-print .poster {
+  --title: #ff7300;
+  --shadow: var(--red);
+  gap: 4px;
+  padding: calc(3 * var(--unit)) calc(4 * var(--unit)) calc(3.2 * var(--unit));
+}
+.t-print .headline {
+  font-size: max(20px, calc(13.2 * var(--unit)));
+  line-height: 1.08;
+  margin-bottom: 0.16em;
+  letter-spacing: 0.01em;
+}
+.t-print .copy {
+  line-height: 1.22;
+  font-size: max(13px, calc(5.55 * var(--unit)));
+}
 .t-print .content > .picture {
   float: right;
-  width: 23%;
-  margin: 0 0 6px 10px;
+  width: 24%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 0 4px 8px;
 }
 .t-print .credit {
   display: flex;
   justify-content: space-between;
+  align-items: flex-end;
   color: var(--yellow);
-  align-items: center;
-  gap: 4px;
+  gap: 8px;
   flex-wrap: wrap;
+  font: 700 max(12px, calc(5.35 * var(--unit)))/1.22 Inter, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+  text-decoration-thickness: 1px;
 }
 .t-print .fake {
-  color: var(--blue);
+  color: #0000c8;
   width: 50%;
+  text-decoration: none;
+  background: #c0c0c0;
+  padding: 7px 6px;
+  font: 700 max(12px, calc(5.45 * var(--unit)))/1.2 var(--mono);
 }
