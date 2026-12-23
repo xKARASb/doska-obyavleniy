@@ -19,3 +19,21 @@
     700 1em "PT Serif",
     serif;
 }
+
+.t-paper .poster {
+  padding: calc(3.5 * var(--unit)) calc(4 * var(--unit));
+  gap: 5px;
+}
+.t-paper .headline {
+  font-size: max(20px, calc(13.2 * var(--unit)));
+  margin-bottom: 0.2em;
+  line-height: 1.08;
+}
+.t-paper .copy {
+  font:
+    700 max(15px, calc(6.7 * var(--unit))) / 1.36 "PT Serif",
+    serif;
+}
+.t-paper .credit {
+  padding-top: 2px;
+}
