@@ -81,4 +81,36 @@
     height: 22px;
     flex: none;
   }
+  .panel.wide form[action="/admin/announcements"] {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .panel.wide form[action="/admin/announcements"] > label,
+  .panel.wide form[action="/admin/announcements"] > button {
+    width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .panel.wide form[action="/admin/announcements"] input,
+  .panel.wide form[action="/admin/announcements"] select,
+  .panel.wide form[action="/admin/announcements"] button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .moderate-actions {
+    justify-items: stretch;
+  }
+  .moderate-actions > form.stack {
+    width: 100%;
+  }
+  .moderate-actions button,
+  .moderate-actions input {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .moderate-actions > form.line button {
+    width: 100%;
+  }
 }

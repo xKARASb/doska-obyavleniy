@@ -112,7 +112,7 @@ export function Search({
 export function PostActions({ a, admin = false }: { a: Ad; admin?: boolean }) {
   const data = { id: a.id, version: a.version };
   return (
-    <div className="line">
+    <div className={admin ? "moderate-actions" : "line"}>
       {admin ? (
         <>
           {a.status === "pending_review" && (
