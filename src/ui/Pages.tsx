@@ -44,7 +44,7 @@ export function Search({
   action?: string;
 }) {
   return (
-    <form action={action} className="line">
+    <form action={action} className="line search">
       <label>
         Поиск
         <input name="q" maxLength={100} defaultValue={s.q} />
