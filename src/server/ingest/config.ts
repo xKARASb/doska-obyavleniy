@@ -20,10 +20,18 @@ export type ImageConfig = {
   model?: string;
 };
 
+export type ClassifyConfig = {
+  provider: string;
+  apiKey?: string;
+  model?: string;
+  baseUrl?: string;
+};
+
 export type IngestConfig = {
   vk?: VkConfig;
   tg?: TgConfig;
   images?: ImageConfig;
+  classify?: ClassifyConfig;
   authorId?: string;
 };
 
@@ -69,6 +77,10 @@ const ingestEnv = z.object({
   IMAGE_PROVIDER: optionalText,
   IMAGE_API_KEY: optionalText,
   IMAGE_MODEL: optionalText,
+  CLASSIFY_PROVIDER: optionalText,
+  CLASSIFY_API_KEY: optionalText,
+  CLASSIFY_MODEL: optionalText,
+  CLASSIFY_BASE_URL: optionalText,
 });
 
 export function loadIngestConfig(env: EnvSource = process.env): IngestConfig {
@@ -83,6 +95,10 @@ export function loadIngestConfig(env: EnvSource = process.env): IngestConfig {
     IMAGE_PROVIDER: env.IMAGE_PROVIDER,
     IMAGE_API_KEY: env.IMAGE_API_KEY,
     IMAGE_MODEL: env.IMAGE_MODEL,
+    CLASSIFY_PROVIDER: env.CLASSIFY_PROVIDER,
+    CLASSIFY_API_KEY: env.CLASSIFY_API_KEY,
+    CLASSIFY_MODEL: env.CLASSIFY_MODEL,
+    CLASSIFY_BASE_URL: env.CLASSIFY_BASE_URL,
   });
   const config: IngestConfig = {};
   if (parsed.VK_TOKEN && parsed.VK_GROUP_IDS)
@@ -104,6 +120,14 @@ export function loadIngestConfig(env: EnvSource = process.env): IngestConfig {
     config.images = { provider: parsed.IMAGE_PROVIDER };
     if (parsed.IMAGE_API_KEY) config.images.apiKey = parsed.IMAGE_API_KEY;
     if (parsed.IMAGE_MODEL) config.images.model = parsed.IMAGE_MODEL;
+  }
+  if (parsed.CLASSIFY_PROVIDER && parsed.CLASSIFY_PROVIDER !== "none") {
+    config.classify = { provider: parsed.CLASSIFY_PROVIDER };
+    if (parsed.CLASSIFY_API_KEY)
+      config.classify.apiKey = parsed.CLASSIFY_API_KEY;
+    if (parsed.CLASSIFY_MODEL) config.classify.model = parsed.CLASSIFY_MODEL;
+    if (parsed.CLASSIFY_BASE_URL)
+      config.classify.baseUrl = parsed.CLASSIFY_BASE_URL;
   }
   return config;
 }
