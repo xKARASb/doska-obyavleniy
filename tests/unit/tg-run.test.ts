@@ -312,7 +312,7 @@ describe("runTgIngest", () => {
         duplicate: 0,
         skipped: 1,
         generated: 0,
-        library: 2,
+        library: 1,
       },
     ]);
     expect(client.state.connected).toBe(1);

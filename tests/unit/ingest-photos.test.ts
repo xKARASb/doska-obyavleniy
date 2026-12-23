@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import sharp from "sharp";
 import type { Queryable, SavedAsset } from "../../src/server/media";
 import type { ImageFetch } from "../../src/server/ingest/photos";
 
@@ -213,6 +214,16 @@ describe("saveIngestPhotos", () => {
     expect(insert?.params?.[5]).toBe("https://vk.com/wall-100_42");
     expect(insert?.params?.[6]).toBe("источник: ФВТ Новости");
     expect(insert?.params?.[2]).toBe("ФВТ Новости");
+    const styled = await readFile(join(mediaDir, ids[0] + "-600.webp"));
+    const meta = await sharp(styled).metadata();
+    expect(meta.width).toBe(350);
+    expect(meta.height).toBe(350);
+    const { data } = await sharp(styled)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(data[0]).toBeGreaterThan(250);
+    expect(data[1]).toBeGreaterThan(250);
+    expect(data[2]).toBeGreaterThan(250);
   });
 
   it("принимает уже скачанные Buffer без fetch", async () => {
@@ -268,6 +279,51 @@ describe("saveIngestPhotos", () => {
     });
     expect(ids).toHaveLength(4);
     expect(calls).toHaveLength(4);
+  });
+
+  it("фото с пёстрым фоном кладёт на белый квадрат и не падает", async () => {
+    const { db } = mockDb();
+    const busy = await sharp({
+      create: {
+        width: 120,
+        height: 80,
+        channels: 3,
+        background: { r: 40, g: 110, b: 50 },
+      },
+    })
+      .composite([
+        {
+          input: await sharp({
+            create: {
+              width: 36,
+              height: 24,
+              channels: 3,
+              background: { r: 20, g: 70, b: 180 },
+            },
+          })
+            .png()
+            .toBuffer(),
+          left: 40,
+          top: 28,
+        },
+      ])
+      .png()
+      .toBuffer();
+    const ids = await saveIngestPhotos(db, [busy], {
+      sourceUrl: "https://vk.com/wall-100_9",
+      sourceTitle: "Паблик",
+    });
+    expect(ids).toHaveLength(1);
+    const styled = await readFile(join(mediaDir, ids[0] + "-600.webp"));
+    const meta = await sharp(styled).metadata();
+    expect(meta.width).toBe(350);
+    expect(meta.height).toBe(350);
+    const { data } = await sharp(styled)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(data[0]).toBeGreaterThan(250);
+    expect(data[1]).toBeGreaterThan(250);
+    expect(data[2]).toBeGreaterThan(250);
   });
 
   it("берёт лимит размера из settings.max_mb", async () => {

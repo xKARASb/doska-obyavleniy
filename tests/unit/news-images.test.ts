@@ -117,26 +117,56 @@ describe("createNewsImageProvider", () => {
 });
 
 describe("resolveNewsImages", () => {
-  it("fake: генерирует обложку, затем фото поста и наклейку", async () => {
+  it("фото поста идут первыми, генерация не нужна", async () => {
+    const { db, calls } = mockDb();
+    const generate = vi.fn(async () => Buffer.from("nope"));
+    const result = await resolveNewsImages(db, {
+      post: post({ title: "Концерт в актовом зале", description: "Пицца" }),
+      photoAssetIds: ["photo-a", "photo-b"],
+      provider: { name: "fake", generate },
+    });
+    expect(generate).not.toHaveBeenCalled();
+    expect(result.cover).toBe("none");
+    expect(result.stickerId).toBe("s1");
+    expect(result.imageAssetIds).toEqual(["photo-a", "photo-b", "s1"]);
+    expect(calls.some((c) => c.sql.includes("insert into assets"))).toBe(false);
+  });
+
+  it("без фото fake генерирует обложку, затем наклейку", async () => {
     const { db, calls } = mockDb();
     const provider = createImageProvider({ provider: "fake" });
     const result = await resolveNewsImages(db, {
       post: post({ title: "Концерт в актовом зале", description: "Пицца" }),
-      photoAssetIds: ["photo-a", "photo-b"],
+      photoAssetIds: [],
       provider,
     });
     expect(result.cover).toBe("generated");
     expect(result.stickerId).toBe("s1");
-    expect(result.imageAssetIds).toHaveLength(4);
-    expect(result.imageAssetIds.slice(1)).toEqual(["photo-a", "photo-b", "s1"]);
+    expect(result.imageAssetIds).toHaveLength(2);
     const insert = calls.find((c) => c.sql.includes("insert into assets"));
     expect(insert?.params?.[2]).toBe("Концерт в актовом зале");
     expect(insert?.params?.[5]).toBe("https://vk.com/wall-1_2");
     expect(insert?.params?.[6]).toBe("сгенерировано: fake");
     expect(result.imageAssetIds[0]).toBe(insert?.params?.[0]);
+    expect(result.imageAssetIds[1]).toBe("s1");
   });
 
-  it("падающий провайдер: обложка из библиотеки, ingest не бросает", async () => {
+  it("падающий провайдер без фото: обложка из библиотеки, ingest не бросает", async () => {
+    const { db } = mockDb();
+    const log = vi.fn();
+    const result = await resolveNewsImages(db, {
+      post: post(),
+      photoAssetIds: [],
+      provider: failingProvider,
+      log,
+    });
+    expect(result.cover).toBe("library");
+    expect(result.imageAssetIds[0]).toBe("g24");
+    expect(log).toHaveBeenCalled();
+    expect(String(log.mock.calls[0]?.[0])).toMatch(/generation failed/);
+  });
+
+  it("с фото падающий провайдер не подменяет кадр библиотекой", async () => {
     const { db } = mockDb();
     const log = vi.fn();
     const result = await resolveNewsImages(db, {
@@ -145,11 +175,10 @@ describe("resolveNewsImages", () => {
       provider: failingProvider,
       log,
     });
-    expect(result.cover).toBe("library");
-    expect(result.imageAssetIds[0]).toBe("g24");
-    expect(result.imageAssetIds).toContain("photo-a");
-    expect(log).toHaveBeenCalled();
-    expect(String(log.mock.calls[0]?.[0])).toMatch(/generation failed/);
+    expect(result.cover).toBe("none");
+    expect(result.imageAssetIds[0]).toBe("photo-a");
+    expect(result.imageAssetIds).not.toContain("g24");
+    expect(log).not.toHaveBeenCalled();
   });
 
   it("без провайдера берёт библиотеку", async () => {
@@ -164,17 +193,18 @@ describe("resolveNewsImages", () => {
     expect(calls.some((c) => c.sql.includes("insert into assets"))).toBe(false);
   });
 
-  it("режет фото до четырёх, обложка считается слотом", async () => {
+  it("режет фото до четырёх, без обложки поверх них", async () => {
     const { db } = mockDb({ sticker: null });
     const result = await resolveNewsImages(db, {
       post: post(),
       photoAssetIds: ["p1", "p2", "p3", "p4", "p5"],
     });
     expect(NEWS_PHOTO_MAX).toBe(4);
-    expect(result.imageAssetIds).toEqual(["g24", "p1", "p2", "p3"]);
+    expect(result.cover).toBe("none");
+    expect(result.imageAssetIds).toEqual(["p1", "p2", "p3", "p4"]);
   });
 
-  it("dryRun не генерирует и не пишет ассет", async () => {
+  it("dryRun с фото не генерирует и не берёт библиотеку", async () => {
     const { db, calls } = mockDb({ sticker: null });
     const generate = vi.fn(async () => Buffer.from("nope"));
     const result = await resolveNewsImages(db, {
@@ -184,8 +214,23 @@ describe("resolveNewsImages", () => {
       dryRun: true,
     });
     expect(generate).not.toHaveBeenCalled();
+    expect(result.cover).toBe("none");
+    expect(result.imageAssetIds).toEqual(["p1"]);
+    expect(calls.some((c) => c.sql.includes("insert into assets"))).toBe(false);
+  });
+
+  it("dryRun без фото не генерирует и берёт библиотеку", async () => {
+    const { db, calls } = mockDb({ sticker: null });
+    const generate = vi.fn(async () => Buffer.from("nope"));
+    const result = await resolveNewsImages(db, {
+      post: post(),
+      photoAssetIds: [],
+      provider: { name: "fake", generate },
+      dryRun: true,
+    });
+    expect(generate).not.toHaveBeenCalled();
     expect(result.cover).toBe("library");
-    expect(result.imageAssetIds).toEqual(["g24", "p1"]);
+    expect(result.imageAssetIds).toEqual(["g24"]);
     expect(calls.some((c) => c.sql.includes("insert into assets"))).toBe(false);
   });
 
@@ -205,11 +250,11 @@ describe("resolveNewsImages", () => {
     await expect(
       resolveNewsImages(db, {
         post: post({ title: "Концерт" }),
-        photoAssetIds: ["p1", "p2"],
+        photoAssetIds: [],
         log,
       }),
     ).resolves.toEqual({
-      imageAssetIds: ["p1", "p2"],
+      imageAssetIds: [],
       cover: "none",
       stickerId: null,
     });

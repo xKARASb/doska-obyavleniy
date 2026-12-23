@@ -236,7 +236,7 @@ describe("runVkIngest", () => {
         duplicate: 0,
         skipped: 2,
         generated: 0,
-        library: 2,
+        library: 1,
       },
     ]);
     expect(store.ensureSource).toHaveBeenCalledWith(db, {
@@ -253,7 +253,8 @@ describe("runVkIngest", () => {
     const storedIds = store.storeIngestedPost.mock.calls.map(
       (call) => call[1].imageAssetIds as string[],
     );
-    expect(storedIds.every((ids) => ids[0]?.startsWith("g"))).toBe(true);
+    expect(storedIds.some((ids) => ids[0] === "asset-1")).toBe(true);
+    expect(storedIds.some((ids) => ids[0]?.startsWith("g"))).toBe(true);
     expect(storedIds.some((ids) => ids.includes("asset-1"))).toBe(true);
     expect(store.updateSourceCursor).toHaveBeenCalledWith(
       db,

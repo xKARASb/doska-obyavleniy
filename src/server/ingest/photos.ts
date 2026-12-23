@@ -1,3 +1,9 @@
+import sharp from "sharp";
+import {
+  STYLE_CANVAS_SIZE,
+  STYLE_PADDING_RATIO,
+  styleImage,
+} from "../images/postprocess";
 import { saveImage, type Queryable } from "../media";
 
 export type ImageFetch = (
@@ -256,6 +262,43 @@ function defaultLog(message: string, error?: unknown) {
   else console.error(message);
 }
 
+const WHITE = { r: 255, g: 255, b: 255, alpha: 1 };
+
+/** Fit the whole photo on a white square when trim/style cannot cut it out. */
+async function fitPhotoOnWhite(buffer: Buffer): Promise<Buffer> {
+  const size = STYLE_CANVAS_SIZE;
+  const pad = Math.max(1, Math.round(size * STYLE_PADDING_RATIO));
+  const inner = size - pad * 2;
+  const fitted = await sharp(buffer, {
+    limitInputPixels: 24000000,
+    failOn: "error",
+  })
+    .rotate()
+    .flatten({ background: WHITE })
+    .resize(inner, inner, { fit: "inside", withoutEnlargement: false })
+    .png()
+    .toBuffer();
+  const { width = inner, height = inner } = await sharp(fitted).metadata();
+  const left = Math.round((size - width) / 2);
+  const top = Math.round((size - height) / 2);
+  return sharp({
+    create: { width: size, height: size, channels: 3, background: WHITE },
+  })
+    .composite([{ input: fitted, left, top }])
+    .flatten({ background: WHITE })
+    .removeAlpha()
+    .png()
+    .toBuffer();
+}
+
+async function styleIngestPhoto(buffer: Buffer): Promise<Buffer> {
+  try {
+    return await styleImage(buffer);
+  } catch {
+    return fitPhotoOnWhite(buffer);
+  }
+}
+
 export async function saveIngestPhotos(
   db: Queryable,
   photos: IngestPhotoInput[],
@@ -290,7 +333,8 @@ export async function saveIngestPhotos(
           "Нужен JPEG, PNG, GIF или WebP",
           sourceUrl,
         );
-      const asset = await saveImage(db, buffer, {
+      const styled = await styleIngestPhoto(buffer);
+      const asset = await saveImage(db, styled, {
         owner: null,
         source: sourceUrl,
         license,
