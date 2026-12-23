@@ -89,4 +89,60 @@
     min-height: 44px;
     min-width: 120px;
   }
+  .panel:is(:has(.auth), :has(.cabinet)) {
+    margin: 8px auto;
+  }
+  .panel:is(:has(.auth), :has(.cabinet)) > .bar {
+    min-height: 44px;
+    font-size: 14px;
+    align-items: center;
+  }
+  .panel:is(:has(.auth), :has(.cabinet)) > .bar .btn {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .panel:is(:has(.auth), :has(.cabinet)) .pad {
+    padding: 10px;
+  }
+  .auth-nav {
+    gap: 10px;
+  }
+  .auth-nav .btn,
+  .cabinet .btn,
+  .cabinet .line .btn,
+  .auth button,
+  .cabinet button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 12px;
+  }
+  .auth input:not([type="checkbox"], [type="range"]),
+  .cabinet input:not([type="checkbox"], [type="range"]),
+  .cabinet input[type="file"] {
+    min-height: 44px;
+  }
+  .cabinet label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+  }
+  .cabinet .line {
+    gap: 10px;
+  }
+}
+@media (max-width: 519px) {
+  body:has(.auth, .cabinet) .address {
+    flex-wrap: wrap;
+  }
+  body:has(.auth, .cabinet) .address input:not([type="checkbox"], [type="range"]) {
+    flex: 1 1 100%;
+    order: 3;
+    width: auto;
+    min-width: 0;
+  }
+  body:has(.auth, .cabinet) .address input::placeholder {
+    font-size: clamp(8px, 2.6vw, 10px);
+  }
 }

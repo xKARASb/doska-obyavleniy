@@ -189,6 +189,71 @@ button.primary {
   padding: 4px 12px;
   font-size: 14px;
 }
+.panel:is(:has(.auth), :has(.cabinet)) {
+  padding: calc(3 * var(--unit));
+}
+.panel:is(:has(.auth), :has(.cabinet)) > .bar {
+  background: var(--blue);
+  font-size: max(12px, calc(6.4 * var(--unit)));
+  min-height: calc(15 * var(--unit));
+  padding: 2px 4px 2px 7px;
+}
+.panel:is(:has(.auth), :has(.cabinet)) > .bar h1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel:is(:has(.auth), :has(.cabinet)) > .bar .btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: var(--out);
+  background: silver;
+  color: #111;
+  width: max(21px, calc(11 * var(--unit)));
+  height: max(21px, calc(11 * var(--unit)));
+  min-height: 0;
+  padding: 0;
+  font: bold 17px/1 Arial;
+}
+.panel:is(:has(.auth), :has(.cabinet)) .pad {
+  padding: clamp(8px, 1.4vw, 14px);
+}
+.auth-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-self: start;
+  max-width: 100%;
+}
+.cabinet > .btn {
+  justify-self: start;
+}
+.auth-nav .btn[aria-current="page"] {
+  box-shadow: var(--in);
+  background: #ddd;
+}
+.auth label,
+.cabinet label:not(:has(input[type="checkbox"])) {
+  display: grid;
+  gap: 4px;
+}
+.auth input:not([type="checkbox"], [type="range"]),
+.cabinet input:not([type="checkbox"], [type="range"]) {
+  min-height: 32px;
+  padding: 6px 8px;
+}
+.cabinet .line {
+  gap: 8px;
+}
+.cabinet-mail {
+  margin: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.cabinet h2 {
+  overflow-wrap: anywhere;
+}
 
 @media (min-width: 741px) {
   .panel .ad {
