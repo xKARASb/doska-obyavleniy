@@ -334,6 +334,11 @@ test("Очередь модерации: фильтр ingest и бейджи VK/
     const tgRow = page.locator(".record").filter({ hasText: tgTitle });
     await expect(vkRow.locator(".src")).toHaveText("VK");
     await expect(tgRow.locator(".src")).toHaveText("TG");
+    await expect(vkRow.locator(".tpl")).toHaveText("Блокнот");
+    await expect(vkRow.locator(".moderation-preview .ad")).toBeVisible();
+    await expect(vkRow.locator(".moderation-preview summary")).toContainText(
+      "Блокнот",
+    );
     await expect(
       page
         .locator(".record")
