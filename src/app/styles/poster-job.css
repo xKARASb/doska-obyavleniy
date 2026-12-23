@@ -34,3 +34,25 @@
   font-size: clamp(18px, 7cqw, 26px);
   max-width: 90%;
 }
+
+.t-job .poster {
+  padding: calc(3 * var(--unit)) calc(3.5 * var(--unit));
+  gap: 4px;
+}
+.t-job .content > .picture {
+  width: 40%;
+  height: calc(54 * var(--unit));
+  margin: 0 8px 4px 0;
+}
+.t-job .headline {
+  max-width: none;
+  margin-bottom: 0.12em;
+  line-height: 1.05;
+}
+.t-job .copy {
+  padding-top: 4px;
+  line-height: 1.28;
+}
+.t-job .credit {
+  padding-top: 2px;
+}

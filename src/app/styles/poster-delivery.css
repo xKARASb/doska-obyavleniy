@@ -8,6 +8,15 @@
     -11px 11px #eee,
     -14px 14px #111;
 }
+.ad.t-delivery {
+  box-shadow:
+    var(--out),
+    -6px 4px #fff,
+    -13px 9px #c0c0c0,
+    -20px 14px #fff,
+    -27px 19px #c0c0c0,
+    -31px 22px #7a7a7a;
+}
 .t-alert .bar,
 .t-delivery .bar {
   background: #c30c07;
@@ -29,4 +38,35 @@
 }
 .t-delivery .credit {
   background: black;
+  padding: 7px 8px;
+}
+.t-delivery .poster {
+  padding: calc(3 * var(--unit)) calc(4 * var(--unit));
+  gap: 4px;
+}
+.t-delivery .content > .picture {
+  width: 42%;
+  height: calc(80 * var(--unit));
+  margin: 0 8px 4px 0;
+}
+.t-delivery .headline {
+  font-size: max(22px, calc(15 * var(--unit)));
+  line-height: 1.05;
+  margin-bottom: 0.18em;
+}
+.t-delivery .copy {
+  line-height: 1.28;
+}
+
+@media (max-width: 740px) {
+  .ad.t-delivery {
+    box-shadow:
+      var(--out),
+      -4px 4px #888,
+      -6px 6px #fff;
+  }
+  .t-delivery .content > .picture {
+    width: 36%;
+    height: calc(62 * var(--unit));
+  }
 }
