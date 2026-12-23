@@ -110,9 +110,43 @@ main {
 }
 
 footer {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  font: 700 13px var(--mono);
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 3px 4px;
+  font: 13px "PT Serif", serif;
+}
+footer .status,
+footer .zone {
+  box-shadow: var(--in);
+  background: var(--silver);
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+footer .status {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+footer .links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+footer .zone {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+footer .globe {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+footer a {
+  padding: 3px 6px;
 }
 
 .address button {

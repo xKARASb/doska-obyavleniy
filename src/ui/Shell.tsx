@@ -144,11 +144,31 @@ export function Shell({
         {children}
       </main>
       <footer id="bottom">
-        <span>Готово · ФВТ</span>
-        <a href="/favorites">Избранное</a>
-        <a href="/rules">Правила</a>
-        <a href="/about">О проекте</a>
-        <a href="#main">Наверх ↑</a>
+        <span className="status">Доска объявлений ФВТ</span>
+        <span className="links">
+          <a href="/favorites">Избранное</a>
+          <a href="/rules">Правила</a>
+          <a href="/about">О проекте</a>
+          <a href="#main">Наверх ↑</a>
+        </span>
+        <span className="zone">
+          <svg className="globe" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="7" fill="#2b7ec8" />
+            <path
+              d="M2.2 8h11.6M8 1.4c2.6 2.2 2.6 11 0 13.2M8 1.4C5.4 3.6 5.4 12.4 8 14.6"
+              fill="none"
+              stroke="#e8f6ff"
+              strokeWidth="0.9"
+            />
+            <path
+              d="M3.1 4.6h9.8M3.1 11.4h9.8"
+              fill="none"
+              stroke="#c5e8a8"
+              strokeWidth="0.8"
+            />
+          </svg>
+          Интернет
+        </span>
       </footer>
     </div>
   );
