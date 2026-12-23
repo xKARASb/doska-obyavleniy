@@ -138,9 +138,9 @@
   .ad .bar {
     min-height: calc(14 * var(--unit));
   }
-  .ad.t-pro,
-  .ad.t-alert,
-  .ad.t-time {
+  .wall .ad.t-pro,
+  .wall .ad.t-alert,
+  .wall .ad.t-time {
     min-height: calc(143 * var(--unit));
   }
   .wall .poster {
