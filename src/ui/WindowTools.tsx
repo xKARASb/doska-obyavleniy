@@ -17,7 +17,13 @@ export function WindowSlot({
         onClick={() => set(!hidden)}
         aria-label={(hidden ? "Вернуть " : "Скрыть ") + title}
       >
-        {hidden ? "Вернуть окно · " + title : "×"}
+        {hidden ? (
+          "Вернуть окно · " + title
+        ) : (
+          <span className="hide-ad-x" aria-hidden="true">
+            ×
+          </span>
+        )}
       </button>
     </div>
   );
