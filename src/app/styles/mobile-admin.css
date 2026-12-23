@@ -1,2 +1,24 @@
 /* Admin currently shares panel/form rules in forms.css and mobile-forms.css.
    Keep later admin-only mobile rules here. */
+@media (max-width: 740px) {
+  .admin-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding-bottom: 2px;
+  }
+  .admin-tabs .btn {
+    flex: 0 0 auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px 14px;
+    white-space: nowrap;
+  }
+  .admin-tabs .btn[aria-current="page"] {
+    box-shadow: var(--in);
+    background: #ddd;
+  }
+}
