@@ -1,0 +1,63 @@
+.t-pro,
+.t-alert,
+.t-time {
+  min-height: calc(146 * var(--unit));
+}
+.t-pro,
+.t-delivery,
+.t-course {
+  box-shadow:
+    var(--out),
+    -5px 5px white,
+    -8px 8px #555,
+    -11px 11px #eee,
+    -14px 14px #111;
+}
+.t-pro .poster {
+  --bg: #0a147a;
+  --title: white;
+  --shadow: transparent;
+}
+.probody {
+  display: flex;
+  gap: 10px;
+  flex: 1;
+}
+.probody > .picture {
+  width: 30%;
+  flex: none;
+  height: calc(90 * var(--unit));
+}
+.probody > span:last-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.probody .headline {
+  font: inherit;
+  text-transform: none;
+}
+.probody > span > span {
+  font: 700 0.95em var(--mono);
+  color: #65ff79;
+}
+.probody > span > span + span {
+  color: yellow;
+}
+
+.pos-top .probody {
+  display: block;
+}
+.pos-top .probody > .picture,
+.pos-top .lothead .picture {
+  float: none;
+  width: 100%;
+  height: 130px;
+}
+
+@media (min-width: 981px) {
+  .t-pro .probody > span:last-child {
+    justify-content: space-around;
+  }
+}

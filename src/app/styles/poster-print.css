@@ -1,0 +1,17 @@
+.t-print .content > .picture {
+  float: right;
+  width: 23%;
+  margin: 0 0 6px 10px;
+}
+.t-print .credit {
+  display: flex;
+  justify-content: space-between;
+  color: var(--yellow);
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.t-print .fake {
+  color: var(--blue);
+  width: 50%;
+}

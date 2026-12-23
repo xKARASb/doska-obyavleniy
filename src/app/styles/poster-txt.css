@@ -1,0 +1,18 @@
+.t-delivery .poster,
+.t-course .poster,
+.t-txt .poster {
+  --bg: white;
+  --title: #ba0600;
+  --fg: black;
+  --shadow: var(--yellow);
+}
+.t-txt .poster {
+  font: 400 16px/1.5 var(--mono);
+  --title: navy;
+  --shadow: transparent;
+}
+.t-txt .headline {
+  font: inherit;
+  border-bottom: 1px dashed;
+  padding: 4px;
+}

@@ -1,0 +1,43 @@
+@media (max-width: 1020px) {
+  .editor {
+    grid-template-columns: minmax(255px, 1fr) 1.4fr;
+  }
+  .tools {
+    grid-column: 1;
+    position: static;
+    max-height: none;
+  }
+  .stage {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+}
+@media (max-width: 740px) {
+  .mobile {
+    display: flex;
+  }
+  .editor {
+    display: block;
+  }
+  .editor > * {
+    margin-top: 12px;
+  }
+  .stage,
+  .tools {
+    position: static;
+    max-height: none;
+    padding: 6px;
+  }
+  .editor[data-tab="0"] > :not(:first-child),
+  .editor[data-tab="1"] > :not(:nth-child(2)),
+  .editor[data-tab="2"] > :not(:last-child) {
+    display: none;
+  }
+}
+
+@media (max-width: 740px) {
+  .editor .line.mobile {
+    position: sticky;
+    top: 0;
+  }
+}

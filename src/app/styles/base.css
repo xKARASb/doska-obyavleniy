@@ -1,0 +1,146 @@
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  background: #000045 url(/art/f0.webp) center top/cover fixed;
+  margin: 0;
+  color: #090909;
+  font:
+    16px/1.35 Inter,
+    Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--blue);
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid #ff50b5;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #111;
+  position: relative;
+  z-index: 4;
+}
+.skip {
+  position: absolute;
+  left: -100vw;
+}
+.skip:focus {
+  left: 10px;
+  top: 10px;
+  background: white;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 0.6em;
+}
+h2 {
+  font-size: 1.28em;
+}
+.window,
+.btn,
+button {
+  box-shadow: var(--out);
+  background: var(--silver);
+  border: 0;
+  border-radius: 0;
+  color: black;
+}
+button,
+.btn,
+input,
+select,
+textarea,
+summary {
+  font: inherit;
+}
+button,
+.btn,
+summary {
+  cursor: pointer;
+}
+button,
+.btn {
+  display: inline-block;
+  text-decoration: none;
+  padding: 8px 14px;
+  text-align: center;
+  line-height: 1.3;
+}
+button:active,
+.btn:active,
+[aria-pressed="true"] {
+  box-shadow: var(--in);
+  background: #ddd;
+}
+button:disabled {
+  color: #555;
+  cursor: wait;
+}
+input:not([type="checkbox"], [type="range"]),
+select,
+textarea {
+  box-shadow: var(--in);
+  border: 0;
+  border-radius: 0;
+  padding: 8px;
+  background: white;
+  color: black;
+  width: 100%;
+}
+input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+}
+textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+label {
+  display: block;
+}
+
+@media (hover: hover) {
+  .ad:hover .bar {
+    background: #0654ac;
+  }
+  .btn:hover,
+  button:hover {
+    background: #ddd;
+  }
+  .ad:hover .fake {
+    background: #eee;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  button:not(:focus-visible),
+  .btn:not(:focus-visible) {
+    transition: transform 150ms ease-out;
+  }
+  button:active:not(:focus-visible),
+  .btn:active:not(:focus-visible) {
+    transform: translate(1px, 1px);
+  }
+  dialog[open] {
+    animation: open 0.18s steps(3, end);
+  }
+  @keyframes open {
+    from {
+      transform: scale(0.97);
+      opacity: 0.6;
+    }
+  }
+}
+
+::selection {
+  background: navy;
+  color: white;
+}

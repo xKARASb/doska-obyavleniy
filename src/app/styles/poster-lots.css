@@ -1,0 +1,48 @@
+.t-job .bar,
+.t-lots .poster {
+  --bg: #6b0f14;
+  background: var(--bg);
+}
+.t-lots .poster {
+  --title: yellow;
+  --shadow: black;
+}
+.lothead {
+  color: #fff;
+  font-family: var(--mono);
+}
+.lothead .headline {
+  font-size: max(20px, 3.8cqw);
+}
+.lothead .picture {
+  float: left;
+  width: 12%;
+  height: calc(31 * var(--unit));
+  margin-right: 8px;
+}
+.lots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  flex: 1;
+}
+.lots > span {
+  background: black;
+  color: white;
+  border: 2px solid white;
+  padding: 7px;
+  font-size: 0.95em;
+}
+.lots > span:first-child {
+  color: #8f8;
+}
+.lots > span:nth-child(2) {
+  background: navy;
+}
+.lots b {
+  display: block;
+  color: yellow;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}

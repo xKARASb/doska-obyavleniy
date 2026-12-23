@@ -1,0 +1,62 @@
+@media (max-width: 980px) {
+  nav .desktop {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .shell {
+    padding: 4px;
+  }
+  main {
+    padding: 0 9px 14px;
+  }
+  .bar {
+    font-size: 12px;
+  }
+  .bar .btn {
+    width: 30px;
+    height: 32px;
+    padding: 7px;
+    flex: none;
+  }
+  nav,
+  .address,
+  footer {
+    font-size: 14px;
+    padding: 4px 5px;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  nav a,
+  summary,
+  footer a {
+    padding: 10px 6px;
+  }
+  .address {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .address button {
+    padding: 10px 15px;
+  }
+  .address label {
+    margin: 0;
+  }
+  .address input:not([type="checkbox"], [type="range"]) {
+    padding: 10px 6px;
+  }
+  .address input::placeholder {
+    font-size: 11px;
+  }
+  nav a[href="/"] {
+    display: none;
+  }
+  footer span {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .address .down {
+    display: none;
+  }
+}

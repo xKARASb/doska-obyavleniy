@@ -1,0 +1,36 @@
+.t-alert .content > .picture,
+.t-job .content > .picture,
+.t-time .content > .picture,
+.t-course .content > .picture {
+  width: 31%;
+  height: calc(34 * var(--unit));
+}
+.t-alert .copy,
+.t-job .copy,
+.t-time .copy {
+  display: block;
+  clear: both;
+  padding-top: 6px;
+}
+.t-job .bar,
+.t-lots .poster {
+  --bg: #6b0f14;
+  background: var(--bg);
+}
+.t-job .poster {
+  --bg: var(--sky);
+  --fg: black;
+  --title: black;
+  --shadow: white;
+}
+.t-job .credit,
+.t-paper .credit {
+  text-decoration: underline;
+}
+
+.t-time .headline,
+.t-alert .headline,
+.t-job .headline {
+  font-size: clamp(18px, 7cqw, 26px);
+  max-width: 90%;
+}

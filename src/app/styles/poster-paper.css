@@ -1,0 +1,21 @@
+.t-friend .bar,
+.t-paper .bar {
+  background: black;
+}
+.t-time .poster,
+.t-paper .poster,
+.t-dialog .poster {
+  --bg: var(--yellow);
+  --fg: #080808;
+  --title: #a60000;
+  --shadow: #fff;
+}
+.t-job .credit,
+.t-paper .credit {
+  text-decoration: underline;
+}
+.t-paper .copy {
+  font:
+    700 1em "PT Serif",
+    serif;
+}
