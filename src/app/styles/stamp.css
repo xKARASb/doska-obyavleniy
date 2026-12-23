@@ -1,26 +1,66 @@
 .stamp {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44%;
+  grid-template-rows: 1fr auto;
+  align-items: stretch;
   background: #0014a8;
   color: white;
   border: 3px solid var(--sky);
   text-decoration: none;
-  font: bold calc(10 * var(--unit))/1.15 var(--display);
+  font: bold calc(12 * var(--unit)) / 1.12 var(--display);
   text-align: center;
+  overflow: hidden;
+}
+.stamp > span:first-child {
+  display: grid;
+  place-items: center;
+  padding: calc(6 * var(--unit)) calc(4 * var(--unit));
 }
 .stamp > img {
-  width: 44%;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  min-width: 0;
+  object-fit: contain;
+  object-position: right bottom;
+  align-self: end;
+  justify-self: end;
+  padding: calc(5 * var(--unit)) calc(3 * var(--unit)) 0 0;
 }
-.stamp span img {
-  display: block;
-  width: 44%;
-  margin: 10px auto;
+.stamp .url {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  background: #05050a;
+  color: white;
+  border-top: 3px solid white;
+  border-bottom: 3px solid white;
+  font: 700 max(8px, calc(4.2 * var(--unit))) / 1.15 var(--mono);
+  letter-spacing: 0.01em;
+  padding: calc(3.2 * var(--unit)) 4px;
+  white-space: nowrap;
 }
 
 @media (min-width: 981px) {
   .stamp {
     margin-top: calc(24 * var(--unit));
     margin-bottom: calc(5 * var(--unit));
+  }
+}
+
+@media (max-width: 740px) {
+  .stamp {
+    width: 100%;
+    min-height: 196px;
+    font-size: max(16px, calc(12 * var(--unit)));
+    grid-template-columns: minmax(0, 1fr) 44%;
+  }
+  .stamp > img {
+    max-height: 148px;
+  }
+  .stamp .url {
+    font-size: 11px;
+    letter-spacing: 0;
+    padding: 8px 4px;
   }
 }
