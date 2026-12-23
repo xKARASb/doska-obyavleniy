@@ -24,6 +24,13 @@
   border: 2px solid #3dc2f5;
   background: #f4efe4;
 }
+.ad.t-cars .content:has(> .picture + .picture) > .picture {
+  width: calc(24.5% - 4px);
+  margin-right: 6px;
+}
+.ad.t-cars .content:has(> .picture + .picture) > .picture + .picture {
+  margin-right: 10px;
+}
 .ad.t-cars .copy {
   font-weight: 700;
   line-height: 1.28;

@@ -106,6 +106,7 @@ export function Poster({ a, preview = false }: { a: Ad; preview?: boolean }) {
               )}
               {["cars", "txt", "dialog"].includes(t) && headline}
               {photo}
+              {t === "cars" && pics[1] && <Picture pic={pics[1]} />}
               {!["cars", "txt", "dialog"].includes(t) && headline}
               {t === "course" && <b>{d.accent}</b>}
               {body}
