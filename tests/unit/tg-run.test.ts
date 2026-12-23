@@ -642,7 +642,7 @@ describe.skipIf(!url)("runTgIngest + postgres", () => {
           msg({ id: 21, text: "Новость пайплайна Telegram" }),
           msg({
             id: 22,
-            text: "Кадр с мероприятия",
+            text: "Концерт: кадр с мероприятия",
             hasPhoto: true,
           }),
         ],
@@ -699,7 +699,9 @@ describe.skipIf(!url)("runTgIngest + postgres", () => {
       )
     ).rows;
     expect(images.length).toBeGreaterThan(1);
-    expect(String(images[0].asset)).toMatch(/^g[0-9]+$/);
+    expect(String(images[0].asset)).not.toMatch(/^g[0-9]+$/);
+    expect(String(images[0].asset)).not.toMatch(/^s[0-9]+$/);
+    expect(String(images[images.length - 1].asset)).toMatch(/^s[0-9]+$/);
     for (const row of [...textImages, ...images]) {
       const asset = String(row.asset);
       if (!/^g[0-9]+$/.test(asset) && !/^s[0-9]+$/.test(asset))
