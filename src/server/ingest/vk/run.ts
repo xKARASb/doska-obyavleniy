@@ -1,4 +1,6 @@
 import type { ImageProvider } from "../../images/provider";
+import { classifyNormalizedPost } from "../classify/apply";
+import type { ClassifyProvider } from "../classify/provider";
 import type { VkConfig } from "../config";
 import { countCover, emptyCoverCounts, resolveIngestImages } from "../images";
 import { saveIngestPhotos } from "../photos";
@@ -29,6 +31,7 @@ export type RunVkIngestOptions = {
   log?: VkIngestLog;
   provider?: ImageProvider | null;
   noImages?: boolean;
+  classify?: ClassifyProvider | null;
 };
 
 export type VkIngestSourceSummary = {
@@ -140,6 +143,7 @@ export async function runVkIngest(
     log,
     provider,
     noImages = false,
+    classify,
   }: RunVkIngestOptions,
 ): Promise<VkIngestSummary> {
   const vk = client ?? createVkClient({ token: config.token });
@@ -196,14 +200,19 @@ export async function runVkIngest(
           else summary.created += 1;
           continue;
         }
-        const photoAssetIds = normalized.photoUrls.length
-          ? await saveIngestPhotos(db, normalized.photoUrls, {
-              sourceUrl: normalized.sourceUrl,
+        const classified = await classifyNormalizedPost(
+          normalized,
+          classify,
+          log,
+        );
+        const photoAssetIds = classified.photoUrls.length
+          ? await saveIngestPhotos(db, classified.photoUrls, {
+              sourceUrl: classified.sourceUrl,
               sourceTitle: group.name,
               log,
             })
           : [];
-        const images = await resolveIngestImages(db, normalized, {
+        const images = await resolveIngestImages(db, classified, {
           sourceTitle: group.name,
           photoAssetIds,
           provider,
@@ -215,7 +224,7 @@ export async function runVkIngest(
         const stored = await storeIngestedPost(db, {
           sourceId,
           authorId,
-          post: { ...normalized, raw: post },
+          post: { ...classified, raw: post },
           imageAssetIds: images.imageAssetIds,
         });
         if (stored.status === "duplicate") summary.duplicate += 1;

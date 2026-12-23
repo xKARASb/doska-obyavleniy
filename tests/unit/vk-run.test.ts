@@ -24,6 +24,7 @@ const load = (name: string) =>
 const group = vkGroup.parse(load("normalize-group.json"));
 const textPost = vkWallPost.parse(load("normalize-text.json"));
 const photoPost = vkWallPost.parse(load("normalize-photo.json"));
+const multiPhotoPost = vkWallPost.parse(load("normalize-multi-photo.json"));
 const adsPost = vkWallPost.parse(load("normalize-ads.json"));
 const emptyPost = vkWallPost.parse(load("normalize-empty.json"));
 
@@ -436,6 +437,26 @@ describe("runVkIngest", () => {
     const ids = store.storeIngestedPost.mock.calls[0][1]
       .imageAssetIds as string[];
     expect(ids[0]).toMatch(/^g[0-9]+$/);
+  });
+
+  it("fake classify меняет print на photo и передаёт шаблон дальше", async () => {
+    const { createClassifyProvider } =
+      await import("../../src/server/ingest/classify/provider");
+    const client = fakeClient({ walls: { 100: [multiPhotoPost] } });
+    const summary = await runVkIngest(fakeDb(), {
+      config: config(),
+      authorId: AUTHOR,
+      client,
+      classify: createClassifyProvider({ provider: "fake" }),
+      log: () => {},
+    });
+    expect(summary.perSource[0].created).toBe(1);
+    const stored = store.storeIngestedPost.mock.calls[0][1].post as {
+      template: string;
+      title: string;
+    };
+    expect(stored.template).toBe("photo");
+    expect(stored.title.length).toBeGreaterThan(0);
   });
 
   it("падающий провайдер не роняет ingest и берёт библиотеку", async () => {

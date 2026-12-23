@@ -3,6 +3,8 @@
  * CLI (`scripts/ingest.ts`) подключает этот модуль отдельно.
  */
 import type { ImageProvider } from "../../images/provider";
+import { classifyNormalizedPost } from "../classify/apply";
+import type { ClassifyProvider } from "../classify/provider";
 import type { TgConfig } from "../config";
 import { countCover, emptyCoverCounts, resolveIngestImages } from "../images";
 import { saveIngestPhotos } from "../photos";
@@ -47,6 +49,7 @@ export type RunTgIngestOptions = {
   sleep?: (ms: number) => Promise<void>;
   provider?: ImageProvider | null;
   noImages?: boolean;
+  classify?: ClassifyProvider | null;
 };
 
 export type TgIngestSourceSummary = {
@@ -227,6 +230,7 @@ export async function runTgIngest(
     sleep = defaultSleep,
     provider,
     noImages = false,
+    classify,
   }: RunTgIngestOptions,
 ): Promise<TgIngestSummary> {
   const perSource: TgIngestSourceSummary[] = [];
@@ -297,21 +301,26 @@ export async function runTgIngest(
             continue;
           }
 
+          const classified = await classifyNormalizedPost(
+            normalized,
+            classify,
+            log,
+          );
           const buffers = await downloadPostPhotos(
             client,
             group,
-            normalized.photoRefs ?? [],
+            classified.photoRefs ?? [],
             sleep,
             log,
           );
           const photoAssetIds = buffers.length
             ? await saveIngestPhotos(db, buffers, {
-                sourceUrl: normalized.sourceUrl,
+                sourceUrl: classified.sourceUrl,
                 sourceTitle: channel,
                 log,
               })
             : [];
-          const images = await resolveIngestImages(db, normalized, {
+          const images = await resolveIngestImages(db, classified, {
             sourceTitle: channel,
             photoAssetIds,
             provider,
@@ -322,7 +331,7 @@ export async function runTgIngest(
           const stored = await storeIngestedPost(db, {
             sourceId: sourceId!,
             authorId,
-            post: normalized,
+            post: classified,
             imageAssetIds: images.imageAssetIds,
           });
           if (stored.status === "duplicate") summary.duplicate += 1;
