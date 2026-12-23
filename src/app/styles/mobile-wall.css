@@ -34,11 +34,28 @@
   .mast strong {
     display: none;
   }
-  .ad {
-    min-height: 195px;
+  .ad,
+  .t-pro,
+  .t-alert,
+  .t-time,
+  .size-tall {
+    min-height: 0;
   }
-  .ad .bar {
-    min-height: 26px;
+  .ad,
+  .ad .copy,
+  .ad .credit,
+  .ad .fake,
+  .ad .score small,
+  .ad .lots,
+  .ad .probody {
+    font-size: 14px;
+  }
+  .ad .bar,
+  .slot .bar {
+    min-height: 44px;
+    font-size: 14px;
+    padding-right: 52px;
+    align-items: center;
   }
   .stamp img {
     max-height: 160px;
@@ -52,15 +69,56 @@
       -4px 4px #888,
       -6px 6px #fff;
   }
-}
-@media (max-width: 740px) {
+  .wall,
+  .row,
+  .slot,
+  .ad,
+  .stamp,
+  .paging {
+    max-width: 100%;
+  }
+  .paging {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px 0 8px;
+  }
+  .paging a {
+    margin: 0;
+    min-width: 132px;
+    min-height: 44px;
+    padding: 10px 18px;
+    font: bold 16px/1.2 var(--mono);
+  }
   .slot .hide-ad {
-    top: 6px;
-    right: 7px;
-    width: 24px;
-    height: 24px;
+    top: 0;
+    right: 2px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    box-shadow: none;
   }
   .slot .hide-ad:after {
-    inset: -7px;
+    inset: 0;
+  }
+  .slot .hide-ad-x {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    box-shadow: var(--out);
+    background: silver;
+    color: #111;
+    font: bold 17px/1 Arial;
+  }
+  .slot .restore {
+    min-height: 44px;
+    font-size: 14px;
   }
 }
