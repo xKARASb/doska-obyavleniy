@@ -4,8 +4,38 @@
   }
   input,
   select,
+  textarea,
   button,
-  .btn {
-    min-height: 42px;
+  .btn,
+  summary {
+    min-height: 44px;
+  }
+  .detail .gallery {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    padding-bottom: 6px;
+  }
+  .detail .gallery a {
+    display: block;
+    min-width: 112px;
+    min-height: 96px;
+  }
+  .detail .gallery img {
+    width: 112px;
+    height: 96px;
+  }
+  .detail .line > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 4px;
+  }
+  .panel:has(.detail) > .bar .btn {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
 }

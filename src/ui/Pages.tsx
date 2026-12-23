@@ -180,7 +180,7 @@ export function Detail({
   const source = safeSourceUrl(a.source_url);
   return (
     <Panel title={a.filename}>
-      <div className="stack">
+      <div className="stack detail">
         <Poster a={a} preview />
         <div className="note">
           <h2>{a.title}</h2>
