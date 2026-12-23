@@ -47,4 +47,38 @@
     line-height: 1.25;
     margin-top: 4px;
   }
+  .admin-sources-table {
+    display: none;
+  }
+  .admin-source-cards {
+    display: grid;
+    gap: 12px;
+  }
+  .admin-source-card p {
+    margin: 0 0 6px;
+  }
+  .admin-source-card p:last-child {
+    margin: 0;
+  }
+  .admin-source-card .error {
+    color: #8f0000;
+    background: transparent;
+  }
+  .admin-templates {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .admin-templates label {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .admin-templates input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    flex: none;
+  }
 }
