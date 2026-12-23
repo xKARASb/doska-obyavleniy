@@ -1,3 +1,5 @@
+import type { Theme } from "../../model";
+
 /** Поля объявления после нормализации поста любого источника (VK, Telegram). */
 export type NormalizedPost = {
   /** Стабильный id поста у источника, для дедупа. */
@@ -11,7 +13,8 @@ export type NormalizedPost = {
   /** Не длиннее 180 символов. */
   tags: string;
   filename: string;
-  template: "txt" | "photo" | "print";
+  /** Ключ из `templates` в модели; VK/TG пока ставят txt|photo|print. */
+  template: Theme;
   category: "news";
   photoUrls: string[];
   /**
@@ -20,6 +23,12 @@ export type NormalizedPost = {
    * Для VK поле не задаётся.
    */
   photoRefs?: number[];
+  /** Цена из текста поста; классификатор заполнит позже. */
+  price?: number | null;
+  /** Короткая подпись шаблона (design_config.accent, ≤28). */
+  accent?: string;
+  /** Строки pro / lots / course; классификатор заполнит позже. */
+  lines?: string[];
 };
 
 export type NormalizeSkipReason = "ads" | "empty";
