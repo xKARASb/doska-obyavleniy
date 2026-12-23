@@ -47,11 +47,12 @@ export async function library(db: DB, all = false): Promise<Asset[]> {
 }
 export async function posts(
   db: DB,
-  scope: "wall" | "mine" | "favorites" | "one" | "admin",
+  scope: "wall" | "home" | "mine" | "favorites" | "one" | "admin",
   s: Params,
   page = 1,
 ): Promise<Ad[]> {
   const limit = scope === "wall" ? 11 : 12;
+  const paged = scope !== "one" && scope !== "home";
   const full = scope === "one" || scope === "admin";
   const params: unknown[] = [];
   const bind = (v: unknown) => "$" + params.push(v);
@@ -61,10 +62,11 @@ export async function posts(
   if (scope === "one") where.push("a.id=" + bind(s.id));
   if (scope === "mine") where.push("a.author=actor()");
   if (scope === "admin") where.push("staff() and a.status<>'draft'");
-  if (scope === "wall" || scope === "favorites")
+  if (scope === "wall" || scope === "home" || scope === "favorites")
     where.push(
       "a.status='published' and a.expires>now() and c.active and coalesce(parent.active,true)",
     );
+  if (scope === "home") where.push("ingested_post(a.id)");
   if (scope === "favorites") where.push("f.uid is not null");
   if (s.category) {
     const x = bind(s.category);
@@ -103,7 +105,9 @@ export async function posts(
      : ""
  }
  from announcements a join profiles p on p.id=a.author join categories c on c.slug=a.category left join categories parent on parent.slug=c.parent left join favorites f on f.post=a.id and f.uid=actor()
- where ${where.join(" and ")} order by ${s.sort === "popular" ? "likes desc,views desc," : scope === "admin" || scope === "mine" ? "a.updated desc," : ""}a.published desc nulls last,a.id limit ${limit + 1} offset ${bind((page - 1) * limit)}`;
+ where ${where.join(" and ")} order by ${s.sort === "popular" ? "likes desc,views desc," : scope === "admin" || scope === "mine" ? "a.updated desc," : ""}a.published desc nulls last,a.id${
+   paged ? " limit " + (limit + 1) + " offset " + bind((page - 1) * limit) : ""
+ }`;
   const rows = (await db.query(q, params)).rows as Ad[];
   if (scope !== "one") return rows;
   return rows.map((row) => ({

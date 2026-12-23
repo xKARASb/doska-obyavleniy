@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { transaction } from "../../server/db";
 import { hash } from "../../server/security";
 import { categories, posts, library } from "../../server/read";
+import { homeWallPage } from "../../server/wall/compose";
 import { blank, isStaff, states, type Theme } from "../../model";
 import { Shell, Panel } from "../../ui/Shell";
 import { Wall } from "../../ui/Poster";
@@ -102,25 +103,31 @@ export default async function Page(props: Props) {
       const category = cats.find((c) => c.slug === route[1]);
       if (route[0] === "category" && !category) notFound();
       if (category) s.category = category.slug;
+      if (path === "/") {
+        const pool = await posts(db, "home", s);
+        const wall = homeWallPage(pool, page);
+        return shell(
+          <>
+            <Wall home={page === 1} items={wall.items} />
+            {paging(wall.hasMore)}
+          </>,
+          wall.items.length,
+        );
+      }
       const favorites = path === "/favorites",
         limit = favorites ? 12 : 11;
       const list = await posts(db, favorites ? "favorites" : "wall", s, page);
       return shell(
         <>
-          {path !== "/" && (
-            <Panel
-              title={
-                category?.name || (favorites ? "Избранное" : "Поиск объявлений")
-              }
-              wide
-            >
-              <Search s={s} cats={cats} action={favorites ? path : "/search"} />
-            </Panel>
-          )}
-          <Wall
-            home={path === "/" && page === 1}
-            items={list.slice(0, limit)}
-          />
+          <Panel
+            title={
+              category?.name || (favorites ? "Избранное" : "Поиск объявлений")
+            }
+            wide
+          >
+            <Search s={s} cats={cats} action={favorites ? path : "/search"} />
+          </Panel>
+          <Wall home={false} items={list.slice(0, limit)} />
           {paging(list.length > limit)}
         </>,
         Math.min(limit, list.length),

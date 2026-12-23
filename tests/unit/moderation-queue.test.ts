@@ -54,4 +54,12 @@ describe("Очередь модерации", () => {
     await posts(one.db, "one", { id: "20060000-0000-4000-8000-000000000001" });
     expect(one.calls[0].sql).not.toMatch(/ingested/);
   });
+  it("главная берёт только ingest и весь пул без страницы SQL", async () => {
+    const home = mockDb();
+    await posts(home.db, "home", {}, 2);
+    expect(home.calls[0].sql).toMatch(/ingested_post\(a\.id\)/);
+    expect(home.calls[0].sql).toMatch(/a\.status='published'/);
+    expect(home.calls[0].sql).not.toMatch(/limit /);
+    expect(home.calls[0].params).toEqual([]);
+  });
 });
