@@ -2,6 +2,13 @@
   nav .desktop {
     display: none;
   }
+  footer {
+    flex-wrap: wrap;
+  }
+  footer .links {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+  }
 }
 @media (max-width: 740px) {
   .shell {
@@ -28,9 +35,37 @@
     gap: 0;
   }
   nav a,
-  summary,
-  footer a {
+  summary {
     padding: 10px 6px;
+  }
+  footer {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    font-size: 13px;
+  }
+  footer .status,
+  footer .zone {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  footer .status {
+    flex: 1 1 auto;
+  }
+  footer .links {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    order: 3;
+  }
+  footer a {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 6px;
   }
   .address {
     flex-wrap: nowrap;
@@ -49,9 +84,6 @@
     font-size: 11px;
   }
   nav a[href="/"] {
-    display: none;
-  }
-  footer span {
     display: none;
   }
 }
